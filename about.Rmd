@@ -1,10 +1,5 @@
 ---
-title: "About this site"
-description: |
-  Some additional details about the website
+title: "About me"
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = FALSE)
-```
-
+I am a Professor of Economics at the University of Blumenau (FURB), in Brazil, where I have also been Head of the International Office since 2023. I hold a PhD in Economics from Université Grenoble Alpes, in France, and a master's degree in International Economics from the Berlin School of Economics and Law, in Germany. My research is in international finance, especially the effects of carry trade in developed and developing countries.
