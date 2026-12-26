@@ -1,0 +1,48 @@
+$-- Pandoc template for the home page. The text comes from index.Rmd.
+$--
+$-- It replaces postcards::jolla, which embedded every font and script in
+$-- index.html (6.5 MB) and wrote the publications twice.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$title$</title>
+$if(description)$
+  <meta name="description" content="$description$">
+  <meta property="og:description" content="$description$">
+$endif$
+  <meta property="og:title" content="$title$">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.ico">
+
+$for(header-includes)$
+$header-includes$
+$endfor$
+</head>
+<body>
+
+$for(include-before)$
+$include-before$
+$endfor$
+
+<main class="home">
+  <h1>$title$</h1>
+
+$body$
+
+  <hr>
+
+  <ul class="contact-links">
+$for(links)$
+    <li><a href="$links.url$" aria-label="$links.label$" title="$links.label$"><i class="$links.icon$" aria-hidden="true"></i></a></li>
+$endfor$
+  </ul>
+</main>
+
+$for(include-after)$
+$include-after$
+$endfor$
+
+</body>
+</html>
