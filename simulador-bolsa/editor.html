@@ -46,6 +46,7 @@ function desForm(){
   const x=item();if(!x){$('form').innerHTML='<p>Nenhum item.</p>';return}
   const pe=`<div class="fila" style="margin-top:24px"><button id="dupl">Duplicar</button><button id="excl">${certeza==='excl'?'Confirmar: excluir':'Excluir'}</button></div>`;
   if(aba==='cartas')$('form').innerHTML=`<div class="ver"><div>${campo('titulo','Título',x.titulo,'maxlength="48"')}<label>O que aconteceu<textarea id="texto" data-c="texto" maxlength="160">${e(x.texto)}</textarea></label><label>Por que mexe com a bolsa<textarea id="porque" data-c="porque" maxlength="200">${e(x.porque)}</textarea></label>
+  <fieldset><legend>Roteiro do professor</legend><p class="mut">Só o professor vê. Use sempre o mesmo padrão: duas ou três frases curtas em cada campo.</p><label>Contexto: o que aconteceu e quando<textarea id="contexto" data-c="contexto" maxlength="400">${e(x.contexto)}</textarea></label><label>Impactos: quem ganha, quem perde e por quê<textarea id="impactos" data-c="impactos" maxlength="500" style="min-height:110px">${e(x.impactos)}</textarea></label><label>Pergunta para a turma<textarea id="pergunta" data-c="pergunta" maxlength="200">${e(x.pergunta)}</textarea></label></fieldset>
   <div class="campos"><label>Impacto<select id="tom" data-c="tom">${opc([['bom','Positivo'],['ruim','Negativo'],['misto','Misto']],x.tom)}</select></label><label>Ilustração<select id="figura" data-c="figura">${opc(Object.entries(NOMEFIG),x.figura)}</select></label>${campo('tema','Tema',x.tema,'maxlength="20" list="temas"')}<datalist id="temas">${[...new Set(B.cartas.map(c=>c.tema))].map(t=>`<option>${e(t)}</option>`).join('')}</datalist></div><p class="mut">Duas cartas do mesmo tema nunca saem juntas na mesma rodada.</p>
   <fieldset><legend>O que a carta muda na economia</legend>${regua(x.fatores,3,.1)}</fieldset>
   <label>Mudança na Selic, em pontos percentuais<input id="selic" data-n="selic" type="number" step="0.25" min="-3" max="3" value="${x.selic||0}"></label>
@@ -84,7 +85,7 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('button')
   const c=certeza;certeza='';
   if(t.id==='tcartas')troca('cartas',0);
   else if(t.id==='templ')troca('empresas',0);
-  else if(t.id==='nova'){lista().unshift(aba==='cartas'?{id:novoId(),titulo:'',texto:'',porque:'',tom:'misto',figura:'moeda',tema:'outros',fatores:{},empresas:{},selic:0}:{codigo:'',nome:'',setor:'',cidade:'',preco:10,emJogo:true,descricao:'',sensibilidade:{mercado:3}});troca(aba,0);salva();$(aba==='cartas'?'titulo':'codigo').focus()}
+  else if(t.id==='nova'){lista().unshift(aba==='cartas'?{id:novoId(),titulo:'',texto:'',porque:'',tom:'misto',figura:'moeda',tema:'outros',fatores:{},empresas:{},selic:0,contexto:'',impactos:'',pergunta:''}:{codigo:'',nome:'',setor:'',cidade:'',preco:10,emJogo:true,descricao:'',sensibilidade:{mercado:3}});troca(aba,0);salva();$(aba==='cartas'?'titulo':'codigo').focus()}
   else if(t.id==='dupl'){const n=structuredClone(item());if(aba==='cartas'){n.id=novoId();n.titulo+=' (cópia)'}else{n.codigo+='X'}lista().splice(k+1,0,n);troca(aba,k+1);salva()}
   else if(t.id==='excl'){if(c!=='excl'){certeza='excl';t.textContent='Confirmar: excluir';return}const x=item();lista().splice(k,1);if(aba==='empresas')for(const y of B.cartas)delete y.empresas[x.codigo];troca(aba,Math.max(0,k-1));salva()}
   else if(t.id==='testar'){try{localStorage.setItem(CH,JSON.stringify(B));location.assign('./#teste')}catch(x){$('aviso').textContent='Este navegador não deixa salvar o rascunho, então não dá para testar.'}}
@@ -98,7 +99,7 @@ async function porta(er){
   $('tudo').hidden=true;$('porta').innerHTML=telaSenha(er||'');$('senha').focus();
   $('fsenha').onsubmit=async ev=>{ev.preventDefault();ev.target.querySelector('button').disabled=true;porta(await prof.entra($('senha').value))};
 }
-async function carrega(){try{const x=await pede('baralho',{});if(x.erro)throw 0;const b=x.b||await(await fetch('baralho.json',{cache:'no-cache'})).json();pub=texto(b);B=JSON.parse(pub);try{B=JSON.parse(localStorage.getItem(CH))||B}catch(x){}tudo()}catch(x){$('aviso').textContent='Não deu para carregar o baralho. Recarregue a página.'}}
+async function carrega(){try{const x=await pede('baralho',{});if(x.erro)throw 0;const orig=await(await fetch('baralho.json',{cache:'no-cache'})).json(),b=x.b?completa(x.b,orig):orig;pub=texto(b);B=JSON.parse(pub);try{const r=JSON.parse(localStorage.getItem(CH));if(r)B=completa(r,orig)}catch(x){}tudo()}catch(x){$('aviso').textContent='Não deu para carregar o baralho. Recarregue a página.'}}
 porta();
 }
 </script></body></html>

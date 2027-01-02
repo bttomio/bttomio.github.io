@@ -39,6 +39,12 @@ function prepara(B){
   VIES=ACOES.map(a=>CARTAS.reduce((s,c)=>s+efeito(a,c),0)/CARTAS.length*NC);
   IMP=b32(hash(JSON.stringify([ACOES,CARTAS])),1); // impressão digital do baralho, vai no código da partida
 }
+// roteiro do professor: fica fora do cálculo e do que vai para os aparelhos das equipes
+const ROTEIRO=['contexto','impactos','pergunta'];
+const completa=(B,orig)=>{for(const c of B.cartas){const o=orig.cartas.find(x=>x.id===c.id);if(o&&ROTEIRO.every(k=>c[k]===undefined))for(const k of ROTEIRO)c[k]=o[k]}return B};
+const semRoteiro=B=>({...B,cartas:B.cartas.map(c=>{const d={...c};for(const k of ROTEIRO)delete d[k];return d})});
+// quem mais sobe e quem mais cai com a carta, na média e sem contar o acaso
+function efeitos(c){const l=ACOES.map(a=>[a.n,efeito(a,c)]).sort((x,y)=>y[1]-x[1]);return{sobem:l.filter(x=>x[1]>=2).slice(0,4).map(x=>x[0]),caem:l.filter(x=>x[1]<=-2).reverse().slice(0,4).map(x=>x[0])}}
 // texto do baralho.json: um item por bloco, fácil de ler e comparar
 function texto(B){const it=o=>'    {\n'+Object.entries(o).map(([k,v])=>'      '+JSON.stringify(k)+': '+(v&&typeof v==='object'?'{'+Object.entries(v).map(([a,b])=>JSON.stringify(a)+': '+b).join(', ')+'}':JSON.stringify(v))).join(',\n')+'\n    }';
   return `{\n  "versao": 1,\n  "cotacoesDe": ${JSON.stringify(B.cotacoesDe||'')},\n  "empresas": [\n${B.empresas.map(it).join(',\n')}\n  ],\n  "cartas": [\n${B.cartas.map(it).join(',\n')}\n  ]\n}\n`}

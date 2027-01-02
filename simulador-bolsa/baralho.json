@@ -224,7 +224,10 @@
       "tema": "guerra",
       "fatores": {"mercado": -1.5, "petroleo": 2.5, "graos": 2, "dolar": 0.5},
       "empresas": {"SLCE3": -5},
-      "selic": 0
+      "selic": 0,
+      "contexto": "Em fevereiro de 2022, a Rússia invadiu a Ucrânia. A Rússia exporta muito petróleo, gás e fertilizante. Os dois países vendem trigo e milho para o mundo.",
+      "impactos": "Com menos oferta, petróleo e grãos encarecem. A Petrobras tende a ganhar, porque vende a um preço maior. A Embraer sofre com o combustível caro, e lojas e construtoras caem porque investidores fogem do risco.",
+      "pergunta": "Como uma guerra tão distante chega ao preço do pão e da gasolina aqui?"
     },
     {
       "id": "oriente",
@@ -236,7 +239,10 @@
       "tema": "guerra",
       "fatores": {"mercado": -1, "petroleo": 2, "dolar": 0.5},
       "empresas": {},
-      "selic": 0
+      "selic": 0,
+      "contexto": "Boa parte do petróleo do mundo sai do Oriente Médio de navio, por passagens estreitas. Um conflito na região ameaça esse caminho.",
+      "impactos": "O medo de faltar petróleo já basta para o preço subir. A Petrobras tende a ganhar. Empresas que dependem de combustível ou de crédito, como Embraer, Magazine Luiza e Cyrela, tendem a cair.",
+      "pergunta": "O preço pode subir antes de faltar petróleo de verdade? Por quê?"
     },
     {
       "id": "paz",
@@ -248,7 +254,10 @@
       "tema": "guerra",
       "fatores": {"mercado": 1.5, "petroleo": -1.5},
       "empresas": {},
-      "selic": 0
+      "selic": 0,
+      "contexto": "Guerras deixam empresas e famílias inseguras. Quando um acordo é assinado, rotas de comércio reabrem e o futuro fica mais previsível.",
+      "impactos": "Com menos medo, investidores voltam às ações, e quase todas sobem. A Petrobras é a exceção provável: o petróleo perde o preço de guerra. A Embraer ganha duas vezes, com a confiança e com o combustível mais barato.",
+      "pergunta": "Por que uma notícia boa para o mundo pode ser ruim para uma empresa?"
     },
     {
       "id": "pandemia",
@@ -260,7 +269,10 @@
       "tema": "saude",
       "fatores": {"mercado": -3, "dolar": 2, "petroleo": -2.5, "consumo": -2, "juros": -1},
       "empresas": {"RADL3": 8, "EMBJ3": -8},
-      "selic": -1
+      "selic": -1,
+      "contexto": "Em 2020, a covid-19 fechou lojas, fábricas e aeroportos. A bolsa brasileira caiu cerca de 30% só em março daquele ano.",
+      "impactos": "Sem circulação, cai o consumo e sobra petróleo. Petrobras e Magazine Luiza estão entre as que mais sofrem nesta carta. A Suzano resiste, porque vende em dólar, e a RD Saúde cai pouco, porque remédio continua necessário. O Banco Central corta os juros para ajudar.",
+      "pergunta": "Que tipo de empresa continua vendendo mesmo em uma crise?"
     },
     {
       "id": "vacina",
@@ -272,7 +284,10 @@
       "tema": "saude",
       "fatores": {"mercado": 2, "consumo": 1.5, "petroleo": 1},
       "empresas": {"EMBJ3": 5},
-      "selic": 0
+      "selic": 0,
+      "contexto": "A vacina contra a covid-19 começou a ser aplicada no fim de 2020. Cada anúncio de bons resultados animava as bolsas.",
+      "impactos": "A expectativa de vida normal faz as famílias comprarem mais e as pessoas viajarem. Varejo, moda e construção tendem a liderar a alta. A Petrobras também ganha, com mais gente usando combustível.",
+      "pergunta": "A bolsa reage ao que já aconteceu ou ao que se espera que aconteça?"
     },
     {
       "id": "crise08",
@@ -284,7 +299,10 @@
       "tema": "mundo",
       "fatores": {"mercado": -3, "dolar": 2, "petroleo": -2, "minerio": -1.5},
       "empresas": {"ITUB4": -5},
-      "selic": 0
+      "selic": 0,
+      "contexto": "Em setembro de 2008, o banco americano Lehman Brothers quebrou. Bancos do mundo todo deixaram de confiar uns nos outros, e o crédito sumiu.",
+      "impactos": "Sem crédito, a economia esfria. Petróleo e minério caem, e com eles Petrobras e Vale. O Itaú sofre por ser banco, e o varejo, por vender parcelado. A Suzano resiste, porque o dólar sobe.",
+      "pergunta": "Por que a quebra de um banco nos Estados Unidos afeta uma loja no Brasil?"
     },
     {
       "id": "chinaobra",
@@ -296,7 +314,10 @@
       "tema": "china",
       "fatores": {"minerio": 2.5, "mercado": 1, "graos": 0.5},
       "empresas": {"SUZB3": 3, "EALT4": 3},
-      "selic": 0
+      "selic": 0,
+      "contexto": "A China é a maior compradora de minério de ferro do mundo. Quando o governo chinês investe em ferrovias e prédios, precisa de muito aço.",
+      "impactos": "A procura por minério sobe, e a Vale é a grande beneficiada. O otimismo ajuda outras exportadoras, como Suzano e SLC Agrícola, mas em grau bem menor.",
+      "pergunta": "O que acontece com o Brasil quando seu maior cliente compra mais?"
     },
     {
       "id": "chinafreio",
@@ -308,7 +329,10 @@
       "tema": "china",
       "fatores": {"minerio": -2.5, "mercado": -1, "dolar": 0.5},
       "empresas": {},
-      "selic": 0
+      "selic": 0,
+      "contexto": "Em 2021, a construtora chinesa Evergrande deixou de pagar dívidas enormes. Muitas obras pararam, e o mundo temeu uma crise maior.",
+      "impactos": "Menos obra significa menos aço e menos minério. A Vale é a mais atingida. As outras empresas caem pouco, mais pela preocupação geral do que por um efeito direto.",
+      "pergunta": "Qual é o risco de depender de um único grande cliente?"
     },
     {
       "id": "sobejuro",
@@ -320,7 +344,10 @@
       "tema": "juros",
       "fatores": {"juros": 1.5, "consumo": -0.5, "dolar": -0.5},
       "empresas": {},
-      "selic": 1
+      "selic": 1,
+      "contexto": "O Copom, comitê do Banco Central, define a taxa Selic. Ele aumenta os juros quando quer frear a inflação.",
+      "impactos": "O crédito fica mais caro. Quem vende parcelado ou financiado, como Magazine Luiza, Cyrela e a dona da Hering, tende a cair mais. A renda fixa passa a render mais e atrai dinheiro que estava na bolsa.",
+      "pergunta": "Se a renda fixa rende mais, quanto uma ação precisa prometer para valer o risco?"
     },
     {
       "id": "caijuro",
@@ -332,7 +359,10 @@
       "tema": "juros",
       "fatores": {"juros": -1.5, "consumo": 0.5, "mercado": 0.5},
       "empresas": {},
-      "selic": -1
+      "selic": -1,
+      "contexto": "Com a inflação sob controle, o Banco Central pode reduzir a Selic para estimular a economia.",
+      "impactos": "Parcelas e financiamentos ficam mais leves. Magazine Luiza, Cyrela e empresas de moda tendem a subir mais. A renda fixa rende menos, e parte dos investidores procura a bolsa.",
+      "pergunta": "Quem em sua casa sentiria primeiro uma queda dos juros?"
     },
     {
       "id": "opep",
@@ -344,7 +374,10 @@
       "tema": "petroleo",
       "fatores": {"petroleo": 2, "mercado": -0.3},
       "empresas": {},
-      "selic": 0
+      "selic": 0,
+      "contexto": "A Opep reúne grandes países produtores de petróleo. Eles combinam quanto cada um vai extrair, e isso mexe no preço mundial.",
+      "impactos": "Com menos petróleo à venda, o barril sobe. A Petrobras ganha. A Embraer tende a perder, porque voar fica mais caro, e a SLC Agrícola gasta mais com máquinas e transporte.",
+      "pergunta": "É justo que alguns países combinem a produção? Quem paga a conta?"
     },
     {
       "id": "petrobarato",
@@ -356,7 +389,10 @@
       "tema": "petroleo",
       "fatores": {"petroleo": -2.5, "consumo": 0.5},
       "empresas": {},
-      "selic": 0
+      "selic": 0,
+      "contexto": "O petróleo fica barato quando se produz mais do que o mundo consome. Isso aconteceu em 2014 e de novo em 2020.",
+      "impactos": "A Petrobras recebe menos por barril e é a maior perdedora. Para os outros, é alívio: transporte mais barato ajuda Embraer, varejo e agricultura.",
+      "pergunta": "Gasolina mais barata é sempre uma boa notícia para o Brasil?"
     },
     {
       "id": "presal",
@@ -368,7 +404,10 @@
       "tema": "petroleo",
       "fatores": {"mercado": 0.3},
       "empresas": {"PETR4": 11},
-      "selic": 0
+      "selic": 0,
+      "contexto": "O pré-sal é uma camada de petróleo no fundo do mar, a milhares de metros de profundidade. O Brasil anunciou a descoberta em 2007.",
+      "impactos": "A ação da Petrobras sobe porque a empresa poderá vender mais no futuro. O petróleo ainda levará anos para sair do mar. As outras empresas quase não mudam.",
+      "pergunta": "Por que a ação sobe hoje se o petróleo só será vendido daqui a anos?"
     },
     {
       "id": "seca",
@@ -380,7 +419,10 @@
       "tema": "clima",
       "fatores": {"energia": 2.5, "graos": 1.5, "juros": 0.3, "consumo": -0.5},
       "empresas": {"SLCE3": -16},
-      "selic": 0
+      "selic": 0,
+      "contexto": "Boa parte da energia do Brasil vem de hidrelétricas, que dependem da chuva. Em 2021, o país viveu uma das piores secas em décadas, e a conta de luz subiu.",
+      "impactos": "A Axia Energia gera menos, e a SLC Agrícola colhe menos. A conta de luz pesa no bolso e reduz o consumo. A WEG pode ganhar um pouco, porque cresce a procura por geradores.",
+      "pergunta": "Que outras fontes de energia deixariam o país menos dependente da chuva?"
     },
     {
       "id": "safra",
@@ -392,7 +434,10 @@
       "tema": "clima",
       "fatores": {"graos": -0.8, "dolar": -0.5, "consumo": 0.5},
       "empresas": {"SLCE3": 14},
-      "selic": 0
+      "selic": 0,
+      "contexto": "O Brasil é um dos maiores exportadores de soja do mundo. Chuva na hora certa faz o campo colher muito mais.",
+      "impactos": "A SLC Agrícola vende mais e tende a subir, mesmo com o grão mais barato. Comida e matéria-prima ficam mais em conta, o que ajuda o consumo. A Suzano pode cair um pouco, porque entram dólares e a moeda fica mais barata.",
+      "pergunta": "Colher demais pode ser um problema para quem planta?"
     },
     {
       "id": "calor",
@@ -404,7 +449,10 @@
       "tema": "clima",
       "fatores": {"energia": 1},
       "empresas": {"ABEV3": 7, "MGLU3": 3, "WEGE3": 2},
-      "selic": 0
+      "selic": 0,
+      "contexto": "Ondas de calor estão mais frequentes no Brasil. Em 2023, o país teve vários recordes de temperatura e de consumo de energia.",
+      "impactos": "A Ambev vende mais bebida gelada, e o Magazine Luiza, mais ventiladores e ar-condicionado. A Axia Energia pode perder, porque o sistema elétrico trabalha no limite.",
+      "pergunta": "Que outras empresas ganham ou perdem quando faz calor demais?"
     },
     {
       "id": "caminhao",
@@ -416,7 +464,10 @@
       "tema": "brasil",
       "fatores": {"mercado": -1, "consumo": -1.5},
       "empresas": {"PETR4": -8, "SUZB3": -3, "SLCE3": -3, "CTKA4": -3, "EALT4": -3},
-      "selic": 0
+      "selic": 0,
+      "contexto": "Em maio de 2018, caminhoneiros pararam por cerca de dez dias contra o preço do diesel. Faltaram combustível e alimentos em muitas cidades.",
+      "impactos": "Quase tudo no Brasil viaja de caminhão, então quase todas as empresas perdem. A Petrobras cai também pelo temor de que o governo interfira no preço do diesel. O varejo sofre com prateleiras vazias.",
+      "pergunta": "O que faltaria primeiro na sua cidade se os caminhões parassem?"
     },
     {
       "id": "politica",
@@ -428,7 +479,10 @@
       "tema": "brasil",
       "fatores": {"mercado": -1.5, "dolar": 1.5, "juros": 1},
       "empresas": {},
-      "selic": 0
+      "selic": 0,
+      "contexto": "Governo e Congresso precisam negociar para aprovar leis e o orçamento. Quando brigam, ninguém sabe quais regras vão valer.",
+      "impactos": "Investidores não gostam de incerteza: tiram dinheiro do país, o dólar sobe e os juros também. Varejo e construção tendem a cair mais. A Suzano pode subir, porque recebe em dólar.",
+      "pergunta": "Por que a incerteza, e não só a notícia ruim, derruba a bolsa?"
     },
     {
       "id": "reforma",
@@ -440,7 +494,10 @@
       "tema": "brasil",
       "fatores": {"mercado": 1.5, "dolar": -1, "juros": -1},
       "empresas": {},
-      "selic": 0
+      "selic": 0,
+      "contexto": "Reformas mudam regras de impostos, aposentadorias ou gastos do governo. A reforma da Previdência, por exemplo, foi aprovada em 2019.",
+      "impactos": "Se o governo parece capaz de pagar suas dívidas, os juros e o dólar tendem a cair. Varejo e construção ganham com crédito barato. A Suzano pode perder um pouco com o dólar menor.",
+      "pergunta": "Uma reforma boa para a bolsa é sempre boa para todas as pessoas?"
     },
     {
       "id": "grau",
@@ -452,7 +509,10 @@
       "tema": "nota",
       "fatores": {"mercado": 2, "dolar": -1.5, "juros": -1},
       "empresas": {},
-      "selic": 0
+      "selic": 0,
+      "contexto": "Agências de risco dão notas aos países, como em um boletim. Em 2008, o Brasil recebeu pela primeira vez o selo de bom pagador.",
+      "impactos": "Grandes fundos estrangeiros só investem em países com esse selo. Com mais dinheiro entrando, o dólar e os juros caem, e a bolsa sobe. A Suzano é a exceção provável, porque recebe em dólar.",
+      "pergunta": "Como a fama de bom pagador ajuda um país ou uma pessoa?"
     },
     {
       "id": "rebaixa",
@@ -464,7 +524,10 @@
       "tema": "nota",
       "fatores": {"mercado": -1.5, "dolar": 1.5, "juros": 1},
       "empresas": {},
-      "selic": 0
+      "selic": 0,
+      "contexto": "Em setembro de 2015, o Brasil perdeu o selo de bom pagador que tinha ganhado em 2008. A economia encolhia, e o governo gastava mais do que arrecadava.",
+      "impactos": "Parte dos fundos estrangeiros precisa vender. O dólar e os juros sobem. Magazine Luiza e Cyrela tendem a cair mais, e a Suzano pode ganhar com o dólar alto.",
+      "pergunta": "Se o país paga juros maiores, o que muda no empréstimo de uma família?"
     },
     {
       "id": "tarifa",
@@ -476,7 +539,10 @@
       "tema": "comercio",
       "fatores": {"mercado": -1, "dolar": 1},
       "empresas": {"EMBJ3": -9, "WEGE3": -6, "SUZB3": -3, "EALT4": -8},
-      "selic": 0
+      "selic": 0,
+      "contexto": "Em 2025, os Estados Unidos passaram a cobrar 50% de imposto sobre muitos produtos brasileiros. Aviões ficaram de fora da cobrança mais alta, e as regras mudaram várias vezes depois.",
+      "impactos": "O produto brasileiro fica mais caro lá fora e perde compradores. Embraer, Altona e WEG, que exportam, tendem a sofrer mais. Nesta carta, a tarifa vale também para aviões. A alta do dólar compensa só uma parte.",
+      "pergunta": "O que uma empresa de Blumenau pode fazer se um grande cliente fica caro demais?"
     },
     {
       "id": "acordo",
@@ -488,7 +554,10 @@
       "tema": "comercio",
       "fatores": {"mercado": 1, "graos": 0.7},
       "empresas": {"SUZB3": 4, "WEGE3": 3, "EMBJ3": 3, "EALT4": 4, "CTKA4": 3},
-      "selic": 0
+      "selic": 0,
+      "contexto": "Mercosul e União Europeia negociaram um acordo comercial por mais de 20 anos. Ele começou a valer em maio de 2026 e reduz aos poucos o imposto sobre o que um vende ao outro.",
+      "impactos": "Exportadoras ganham novos clientes: Embraer, Altona, WEG, Suzano e SLC Agrícola tendem a subir. O outro lado é que empresas daqui passam a disputar com produtos europeus mais baratos.",
+      "pergunta": "Quem ganha e quem perde quando um país abre seu mercado?"
     },
     {
       "id": "inflasobe",
@@ -500,7 +569,10 @@
       "tema": "inflacao",
       "fatores": {"juros": 1.5, "consumo": -1.5},
       "empresas": {},
-      "selic": 0.5
+      "selic": 0.5,
+      "contexto": "Inflação é a alta geral dos preços. Em 2022, ela passou de 12% em 12 meses no Brasil, e o salário comprava cada vez menos.",
+      "impactos": "As famílias cortam o que não é essencial, e o mercado espera juros maiores. Magazine Luiza, Cyrela e a dona da Hering tendem a cair mais. Vale e Petrobras quase não mudam, porque vendem para o mundo.",
+      "pergunta": "O que sua família deixaria de comprar primeiro se tudo subisse?"
     },
     {
       "id": "inflacai",
@@ -512,7 +584,10 @@
       "tema": "inflacao",
       "fatores": {"juros": -1, "consumo": 1},
       "empresas": {},
-      "selic": 0
+      "selic": 0,
+      "contexto": "O Banco Central tem uma meta de inflação. Quando os preços sobem menos que o esperado, ele ganha espaço para reduzir os juros.",
+      "impactos": "Sobra mais dinheiro no fim do mês, e o crédito tende a baratear. Varejo, construção, moda e a Karsten ganham. Exportadoras como a Vale quase não sentem.",
+      "pergunta": "Se a inflação caiu, os preços caíram? Qual é a diferença?"
     },
     {
       "id": "natal",
@@ -524,7 +599,10 @@
       "tema": "consumo",
       "fatores": {"consumo": 2},
       "empresas": {"MGLU3": 3, "AZZA3": 4, "CTKA4": 3},
-      "selic": 0
+      "selic": 0,
+      "contexto": "O Natal é a melhor época do ano para o comércio. O décimo terceiro salário coloca mais dinheiro na mão das famílias.",
+      "impactos": "Magazine Luiza, a dona da Hering e a Karsten vendem mais, e a Ambev também. Petrobras e Vale não mudam, porque não dependem das compras de fim de ano.",
+      "pergunta": "Se todos sabem que o Natal vende bem, por que a ação só sobe quando a venda surpreende?"
     },
     {
       "id": "emprego",
@@ -536,7 +614,10 @@
       "tema": "consumo",
       "fatores": {"consumo": 1.5, "mercado": 0.5, "juros": 0.3},
       "empresas": {},
-      "selic": 0
+      "selic": 0,
+      "contexto": "O desemprego mede quem procura trabalho e não encontra. Nos últimos anos, a taxa brasileira chegou ao menor nível desde o início da pesquisa atual, em 2012.",
+      "impactos": "Mais gente com salário significa mais compras. Varejo, moda e construção tendem a subir. O cuidado é que muita procura também pode aumentar os preços e os juros.",
+      "pergunta": "Uma notícia boa hoje pode trazer um problema amanhã?"
     },
     {
       "id": "demissao",
@@ -548,7 +629,10 @@
       "tema": "consumo",
       "fatores": {"consumo": -1.5, "mercado": -0.7},
       "empresas": {"ITUB4": -3},
-      "selic": 0
+      "selic": 0,
+      "contexto": "Quando as vendas caem, empresas cortam vagas. Quem perde o emprego compra menos, e isso pode causar novas demissões.",
+      "impactos": "O varejo e a construção sentem a falta de clientes. O Itaú cai porque mais gente atrasa o pagamento das dívidas. Quem vende para o exterior sofre menos.",
+      "pergunta": "Como uma economia sai desse círculo de menos emprego e menos consumo?"
     },
     {
       "id": "ia",
@@ -560,7 +644,10 @@
       "tema": "tec",
       "fatores": {"mercado": 1},
       "empresas": {"WEGE3": 6, "AXIA3": 5, "INTB3": 3},
-      "selic": 0
+      "selic": 0,
+      "contexto": "Programas de inteligência artificial rodam em grandes centros de dados. Esses prédios cheios de computadores consomem muita energia, dia e noite.",
+      "impactos": "A WEG ganha ao vender transformadores e motores, e a Axia Energia, ao vender eletricidade. A Intelbras pega carona no interesse por tecnologia. O otimismo ajuda o resto da bolsa.",
+      "pergunta": "Em uma corrida do ouro, ganha mais quem procura ouro ou quem vende a pá?"
     },
     {
       "id": "bolha",
@@ -572,7 +659,10 @@
       "tema": "tec",
       "fatores": {"mercado": -1.5},
       "empresas": {"MGLU3": -5, "WEGE3": -5},
-      "selic": 0
+      "selic": 0,
+      "contexto": "No ano 2000, ações de empresas de internet desabaram depois de anos de euforia. Muitas nunca tinham dado lucro.",
+      "impactos": "O medo se espalha pela bolsa toda. Magazine Luiza, que depende das vendas pela internet, e WEG, que vendia para centros de dados, tendem a cair mais. Karsten, Ambev e RD Saúde sofrem menos.",
+      "pergunta": "Como saber se um preço alto é promessa real ou só empolgação?"
     },
     {
       "id": "hacker",
@@ -584,7 +674,10 @@
       "tema": "empresa",
       "fatores": {"mercado": -0.4},
       "empresas": {"ITUB4": -8, "MGLU3": -3},
-      "selic": 0
+      "selic": 0,
+      "contexto": "Bancos funcionam pelo celular. Um ataque que derruba os aplicativos impede pagamentos e assusta os clientes.",
+      "impactos": "O Itaú é o mais atingido, com gasto em segurança e perda de confiança. O Magazine Luiza também perde, porque as vendas pela internet dependem de pagamentos. As outras empresas quase não mudam.",
+      "pergunta": "Quanto vale a confiança para um banco?"
     },
     {
       "id": "barragem",
@@ -596,7 +689,10 @@
       "tema": "empresa",
       "fatores": {"minerio": 1, "mercado": -0.3},
       "empresas": {"VALE3": -22},
-      "selic": 0
+      "selic": 0,
+      "contexto": "Em janeiro de 2019, uma barragem da Vale se rompeu em Brumadinho, Minas Gerais, e 270 pessoas morreram. Trate o tema com respeito: antes de ser notícia de bolsa, foi uma tragédia humana.",
+      "impactos": "A Vale paga indenizações e multas e para parte da produção. Com menos minério à venda, o preço mundial sobe, mas isso não compensa a perda. As outras empresas quase não mudam.",
+      "pergunta": "A queda da ação é punição suficiente para uma empresa que causa um desastre?"
     },
     {
       "id": "moradia",
@@ -608,7 +704,10 @@
       "tema": "empresa",
       "fatores": {"consumo": 0.5},
       "empresas": {"CYRE3": 11, "ITUB4": 2, "PTBL3": 7, "CTKA4": 2, "INTB3": 2},
-      "selic": 0
+      "selic": 0,
+      "contexto": "Programas como o Minha Casa, Minha Vida ajudam famílias a financiar a casa própria com juros menores.",
+      "impactos": "A Cyrela vende e constrói mais, e é a grande beneficiada. Casa nova também pede toalha, lençol e eletrodoméstico, o que ajuda a Karsten e o Magazine Luiza. O Itaú ganha com mais crédito.",
+      "pergunta": "Que outros negócios crescem quando um bairro novo é construído?"
     },
     {
       "id": "avioes",
@@ -620,7 +719,10 @@
       "tema": "empresa",
       "fatores": {"mercado": 0.2},
       "empresas": {"EMBJ3": 13},
-      "selic": 0
+      "selic": 0,
+      "contexto": "A Embraer, de São José dos Campos, é uma das maiores fabricantes de aviões do mundo. Uma única encomenda pode valer bilhões de dólares.",
+      "impactos": "A Embraer sobe porque garante trabalho e receita por anos. As outras empresas quase não mudam: é uma notícia de uma empresa, não da economia inteira.",
+      "pergunta": "Por que a notícia de uma só empresa não mexe com a bolsa toda?"
     },
     {
       "id": "enchente",
@@ -632,7 +734,10 @@
       "tema": "clima",
       "fatores": {"mercado": -0.2, "consumo": -0.3},
       "empresas": {"CTKA4": -12, "EALT4": -10, "AZZA3": -5, "WEGE3": -3, "DOHL4": -3, "SHUL4": -2},
-      "selic": 0
+      "selic": 0,
+      "contexto": "O Vale do Itajaí convive com enchentes desde a sua colonização. As de 1983, 1984 e 2008 marcaram a região, e muitas famílias têm lembranças delas. Trate o tema com cuidado.",
+      "impactos": "Karsten e Altona, de Blumenau, tendem a cair mais, porque máquinas param e estradas fecham. A dona da Hering e a WEG sentem menos, pois produzem também em outros lugares. Petrobras e Vale quase não mudam.",
+      "pergunta": "Como uma empresa da região pode se preparar para a próxima enchente?"
     },
     {
       "id": "oktober",
@@ -644,7 +749,10 @@
       "tema": "consumo",
       "fatores": {"consumo": 0.5},
       "empresas": {"ABEV3": 4, "AZZA3": 3, "CTKA4": 4},
-      "selic": 0
+      "selic": 0,
+      "contexto": "A Oktoberfest de Blumenau começou em 1984, depois de duas grandes enchentes, para animar a cidade e a economia. Hoje atrai centenas de milhares de visitantes.",
+      "impactos": "Hotéis, restaurantes e lojas da cidade vendem mais. Na bolsa, Karsten, a dona da Hering e Ambev sobem um pouco. Nenhuma outra empresa muda muito: a festa é grande para Blumenau, mas pequena para o Brasil.",
+      "pergunta": "Quem em Blumenau ganha com a festa e não aparece na bolsa?"
     },
     {
       "id": "algodao",
@@ -656,7 +764,10 @@
       "tema": "campo",
       "fatores": {},
       "empresas": {"CTKA4": -9, "AZZA3": -5, "DOHL4": -9, "SLCE3": 7},
-      "selic": 0
+      "selic": 0,
+      "contexto": "O algodão é vendido no mundo inteiro. Uma praga em um país muda o preço para todos, e o Brasil está entre os maiores exportadores.",
+      "impactos": "A Karsten e a dona da Hering pagam mais pela matéria-prima e tendem a cair. A SLC Agrícola, que planta algodão, recebe mais e sobe. É a mesma notícia, com efeitos opostos.",
+      "pergunta": "A Karsten deve aumentar o preço da toalha ou ganhar menos? O que você faria?"
     }
   ]
 }
