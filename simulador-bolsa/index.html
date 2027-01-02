@@ -7,10 +7,11 @@
 <link rel="stylesheet" href="estilo.css">
 </head><body>
 <main id="app"></main>
-<footer class="b">Projeto educacional independente, sem vínculo com a B3 nem com as empresas citadas. Os preços partem do fechamento de <span id="data">30/12/2026</span> e, dali em diante, são fictícios. Nada aqui é recomendação de investimento. O nome da equipe e a carteira ficam guardados só neste aparelho.</footer>
+<footer class="b">Projeto educacional independente, sem vínculo com a B3 nem com as empresas citadas. Os preços partem do fechamento de <span id="data">30/12/2026</span> e, dali em diante, são fictícios. Nada aqui é recomendação de investimento. O nome da equipe e as carteiras ficam no banco de dados do projeto durante a partida e são apagados quando o professor a encerra ou, depois de sete dias, quando outra partida é criada. Não use nomes de estudantes.</footer>
 <script src="motor.js"></script>
 <script src="mercado.js"></script>
 <script src="figuras.js"></script>
+<script src="rede.js"></script>
 <script>
 {
 /* ===== Estado e utilidades ===== */
@@ -20,9 +21,10 @@ const rs=(v,d=0)=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',mini
 const pc=v=>(v>0?'+':'')+(v*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
 const va=v=>{const z=Math.abs(v)<.0005;return `<span class="num ${z?'mut':v>0?'up':'dn'}">${z?'':v>0?'▲ ':'▼ '}${pc(v)}</span>`};
 const fcod=c=>c.slice(0,3)+' '+c.slice(3);
-let S=null,erro='',conf='',abriu=false,tempo=null;
+let espera=false,semRede=false,S=null,erro='',conf='',abriu=false,tempo=null;
 const guarda=()=>{if(location.hash==='#teste')return;try{S?localStorage.setItem(CH,JSON.stringify(S)):localStorage.removeItem(CH)}catch(x){}};
-const M=()=>mundo(S.p,S.cods,S.cot), rodada=()=>S.cods.length+1;
+let mem=['',null];
+const M=()=>{const k=JSON.stringify([S.p,S.cods,S.cot]);if(mem[0]!==k)mem=[k,mundo(S.p,S.cods,S.cot)];return mem[1]}, rodada=()=>S.cods.length+1;
 const patr=(s,pr)=>s.cx+ACOES.reduce((t,a,i)=>t+(s.q[a.t]||0)*pr[i],0);
 const carta=(c,v='')=>`<article class="carta ${v}" style="--papel:${{bom:'#ffd23f',ruim:'#ff9db5',misto:'#9fd0f5'}[c.tom]}"><svg viewBox="0 0 120 98" role="img" aria-label="Ilustração da carta ${e(c.t)}">${FIG[c.i]||FIG.moeda}</svg><h3>${e(c.t)}</h3><p>${e(c.x)}</p><p>${e(c.q)}</p>${c.selic?`<p><b>Selic ${c.selic>0?'sobe':'cai'} ${String(Math.abs(c.selic)).replace('.',',')} ponto${Math.abs(c.selic)>1?'s':''}.</b></p>`:''}<div class="tom">${{bom:'▲ Impacto positivo',ruim:'▼ Impacto negativo',misto:'◆ Impacto misto'}[c.tom]}</div></article>`;
 const sens=a=>{const g=[],p=[];for(const f of Object.keys(a.s).sort((x,y)=>Math.abs(a.s[y])-Math.abs(a.s[x])).slice(0,4)){if(Math.abs(a.s[f])<1)continue;const k=a.s[f]>0?0:1;g.push(FAT[f][k].toLowerCase());p.push(FAT[f][1-k].toLowerCase())}return `<p>${e(a.d)}</p>${a.cid?`<p>Cidade: ${e(a.cid)}.</p>`:''}<p><b>Costuma ganhar com:</b> ${g.join(', ')}.</p><p><b>Costuma perder com:</b> ${p.join(', ')}.</p>`};
@@ -34,13 +36,13 @@ function inicio(){
   return `<section class="b rosa"><div class="duo" style="align-items:center"><div><h1>Simulador da Bolsa</h1><p>Monte uma carteira com ações da B3, encare as notícias do mundo e descubra qual equipe investe melhor.</p>
   <form class="painel" data-f="entrar"><label>Nome da equipe<input id="nome" maxlength="28" autocomplete="off" required></label><label>Código da partida<input id="cod" class="cod" maxlength="7" autocomplete="off" autocapitalize="characters" required></label>${erro?`<p class="erro" role="alert">${erro}</p>`:''}<button class="p">Entrar na partida</button></form>
   <div class="fila" style="margin-top:14px"><button data-a="prof">Sou professor</button><button data-a="treino">Treinar sem turma</button></div></div><div class="leque">${ex.map(c=>carta(c)).join('')}</div></div></section>
-  <section class="b"><h2>Como se joga</h2><ol class="passos"><li><b>Alocação inicial</b>Na rodada 1, cada equipe recebe ${rs(CAP)} e compra as ações que quiser. O que sobra rende a Selic.</li><li><b>Carta de impacto</b>Da rodada 2 em diante, sai de uma a três cartas: guerra, safra recorde, corte de juros.</li><li><b>Preços mudam</b>Cada ação reage do seu jeito, e a tela mostra o motivo. A equipe decide se compra, vende ou espera.</li><li><b>Ranking</b>No fim, vence o maior patrimônio. Todos discutem o que deu certo.</li></ol></section>
+  <section class="b"><h2>Como se joga</h2><ol class="passos"><li><b>Alocação inicial</b>Na rodada 1, cada equipe recebe ${rs(CAP)} e compra as ações que quiser. O que sobra rende a Selic.</li><li><b>Carta de impacto</b>Da rodada 2 em diante, sai de uma a três cartas: guerra, safra recorde, corte de juros.</li><li><b>Preços mudam</b>Cada ação reage do seu jeito, e a tela mostra o motivo. A equipe decide se compra, vende ou espera.</li><li><b>Negociação</b>O professor pode abrir um pregão entre as equipes. O preço do último negócio fechado vira a cotação.</li><li><b>Ranking</b>No fim, vence o maior patrimônio. Todos discutem o que deu certo.</li></ol></section>
   <section class="b zona"><h2>Como os preços mudam</h2><div class="duo"><div><p>Cada carta mexe com fatores como dólar, juros, petróleo e consumo. Cada ação tem uma sensibilidade a cada fator.</p><p>A variação da rodada soma cinco partes: o rendimento da Selic com um prêmio pelo risco, o efeito das cartas, um eco da rodada anterior, a oscilação geral do mercado e a oscilação de cada empresa.</p></div><div><p>O eco pode prolongar o movimento ou corrigi-lo, e por isso não dá para adivinhar a rodada seguinte olhando a última.</p><p>O baralho é equilibrado para que nenhuma ação tenha vantagem por causa das cartas. Cada rodada equivale a três meses.</p></div></div></section>
   <section class="b"><h2>As ${ACOES.length} ações do jogo</h2>${[['De Santa Catarina',ACOES.filter(a=>a.cid)],['Do resto do Brasil',ACOES.filter(a=>!a.cid)]].map(([t,l])=>l.length?`<h3 class="grupo">${t}</h3><div class="duo" style="gap:0 40px">${l.map(a=>`<div style="border-top:1px solid var(--lin);padding:12px 0"><b>${e(a.t)}</b> ${e(a.n)}, ${rs(a.p,2)}<details><summary>${e(a.set)}${a.cid?', '+e(a.cid):''}: o que move o preço</summary>${sens({...a,cid:''})}</details></div>`).join('')}</div>`:'').join('')}<p style="margin-top:24px"><a href="editor.html" style="color:var(--anil)">Editar cartas e empresas</a></p></section>`;
 }
 function criar(){return `<section class="b rosa"><div class="duo"><div><h1>Conduzir uma partida</h1><p>Este aparelho será o do professor. Projete a tela para a turma: ela mostra o código da partida, as cartas e o ranking.</p>
-  <form class="painel" data-f="criar"><label>Número de rodadas<select id="rod">${[3,4,5,6,7,8,9,10].map(n=>`<option value="${n}"${n===6?' selected':''}>${n} rodadas (1 de alocação e ${n-1} com cartas)</option>`).join('')}</select></label><button class="p">Criar partida</button></form><button class="l" data-a="volta">Voltar</button></div>
-  <div><h2>Roteiro da aula</h2><p>1. As equipes entram com o código da partida, cada uma no próprio aparelho.</p><p>2. Elas montam a carteira e a fecham.</p><p>3. Você libera o código da rodada. Todas digitam, e só então você vira a carta na projeção.</p><p>4. Cada equipe lê em voz alta o código de resultado dela. Você digita e o ranking aparece.</p><p>5. Repita até a última rodada. Reserve de 5 a 8 minutos para cada uma.</p></div></div></section>`}
+  <form class="painel" data-f="criar"><label>Número de rodadas<select id="rod">${[3,4,5,6,7,8,9,10].map(n=>`<option value="${n}"${n===6?' selected':''}>${n} rodadas (1 de alocação e ${n-1} com cartas)</option>`).join('')}</select></label>${erro?`<p class="erro" role="alert">${erro}</p>`:''}<button class="p"${espera?' disabled':''}>${espera?'Criando…':'Criar partida'}</button>${semRede?'<p style="margin-top:12px">Se a internet não ajudar, dá para jogar com códigos lidos em voz alta.</p><button type="button" data-a="offline">Criar partida sem conexão</button>':''}</form><button class="l" data-a="volta">Voltar</button></div>
+  <div><h2>Roteiro da aula</h2><p>1. As equipes entram com o código da partida, cada uma no próprio aparelho, e aparecem na sua tela.</p><p>2. Elas montam a carteira e a fecham. Você vê quem já terminou.</p><p>3. Se quiser, abra a negociação: as equipes compram e vendem entre si, e o último negócio vira a cotação.</p><p>4. Vire a carta. Os preços mudam em todos os aparelhos e o ranking se atualiza sozinho.</p><p>5. Repita até a última rodada. Reserve de 5 a 10 minutos para cada uma.</p></div></div></section>`}
 const tabela=r=>`<section class="b"><h2>${r.n===1?'Preços iniciais':'O que aconteceu com os preços'}</h2>${ACOES.map((a,i)=>`<div class="ac m"><div><b>${e(a.t)}</b> ${e(a.n)}<div class="n">${e(a.set)}</div></div><div class="dir num">${rs(r.pr[i],2)}${r.n>1?'<br>'+va(r.va[i]):''}</div><div class="pq mut">${r.n>1?pqs(r.pq[i]):e(a.d)}</div></div>`).join('')}</section>`;
 // referências: dividir igualmente entre todas as ações, sem mexer, e deixar tudo na Selic
 function refs(R){let s=CAP;const A=[CAP],B=[CAP];R.slice(1).forEach(r=>{s*=1+r.rf;B.push(s);A.push(ACOES.reduce((t,a,i)=>t+CAP/ACOES.length*r.pr[i]/a.p,0))});return[A,B]}
@@ -61,7 +63,7 @@ function professor(){
   return `<section class="b sol">${cab}${n===1?`<p style="margin-top:16px">As equipes abrem esta página, digitam o código da partida e montam a carteira.</p><div class="gigante">${S.p}</div>`:`<h2 style="margin-top:20px">${cartasTxt(r.cartas.length)}</h2><div class="cartas">${r.cartas.map(c=>carta(c,abriu?'vira':'')).join('')}</div>`}</section>
   <section class="b"><div class="duo"><div><h2>${ult?'Últimos resultados':'Equipes'}</h2><p class="mut">${n===1?'Cadastre as equipes que vão jogar.':'Digite o código de resultado que aparece na tela de cada equipe.'}</p>${equipes(n)}</div><div><h2>${n===1?'Tempo para decidir':'Ranking'}</h2>${n>1?ranking(R,n):''}${ult?'':`<div class="fila" style="margin:16px 0"><span id="relogio" class="medio num" role="timer">${relogio()}</span>${[3,5,8].map(m=>`<button data-a="tempo" data-m="${m}">${m} min</button>`).join('')}</div>${conf==='libera'?'<p class="erro" role="alert">Todas as equipes já fecharam a carteira?</p>':''}`}${prox}</div></div>${S.cods.length?`<details data-d="cods" style="margin-top:20px"><summary>Códigos das rodadas, para quem entrou atrasado</summary>${S.cods.map((c,i)=>`<p>Rodada ${i+2}: <b>${fcod(c)}</b></p>`).join('')}</details>`:''}</section>${tabela(r)}<section class="b">${sair('Encerrar partida')}</section>`;
 }
-/* ===== Negociação entre equipes (treino, com equipes do computador) ===== */
+/* ===== Negociação entre equipes ===== */
 const precos=r=>S.neg?ACOES.map((a,i)=>S.neg.ult[a.t]||r.pr[i]):r.pr;
 function pregao(R,n,tot){
   const g=S.neg,r=R[n-1],pr=precos(r),i=Math.max(0,ACOES.findIndex(a=>a.t===g.sel)),a=ACOES[i],[lo,hi]=faixa(g,a.t),L=g.neg.filter(x=>x.t===a.t),of=g.ofs.filter(o=>o.t===a.t),eu=S.nome,disp=livre(g,S,eu,a.t);
@@ -69,8 +71,8 @@ function pregao(R,n,tot){
   const lado=(l,t,z)=>{const x=of.filter(o=>o.lado===l).sort((u,v)=>l==='venda'?u.p-v.p:v.p-u.p);return `<div><h3>${t}</h3>${x.map(linha).join('')||`<p class="mut">${z}</p>`}</div>`};
   return `<div class="b fixo"><div class="fila"><span><b>${g.fim?'Negociação encerrada':'Negociação aberta'}</b> <span id="relogio" class="num">${g.fim?'':restante(g)}</span></span><span class="num">Na Selic: <b id="cx">${rs(S.cx)}</b></span></div></div>
   <section class="b"><h2>${g.fim?'Cotações depois da negociação':'Negocie com as outras equipes'}</h2><p>${g.fim?'O preço do último negócio de cada ação virou a cotação. A próxima carta parte desses preços.':'Aqui o preço não vem pronto: ele é o do último negócio fechado. Ninguém é obrigado a aceitar uma oferta.'}</p>
-  ${g.fim?`<button class="p" data-a="sorteia">Virar a carta da rodada ${n+1}</button>${ACOES.map((a,i)=>{const k=g.neg.filter(x=>x.t===a.t).length;return `<div class="ac m"><div><b>${e(a.t)}</b> ${e(a.n)}</div><div class="dir num">${rs(pr[i],2)}<br>${k?va(pr[i]/r.pr[i]-1):''}</div><div class="pq mut">${k?`${k} negócio${k>1?'s':''}, o último entre ${e(g.neg.find(x=>x.t===a.t).de)} e ${e(g.neg.find(x=>x.t===a.t).para)}`:'Sem negócios: a cotação não mudou'}</div></div>`}).join('')}`
-  :`<div class="fila" style="margin-bottom:12px"><button data-a="encerra">Encerrar a negociação</button></div><label>Ação<select id="sel">${ACOES.map((x,k)=>`<option value="${e(x.t)}"${k===i?' selected':''}>${e(x.t)} ${e(x.n)}, ${rs(pr[k],2)}</option>`).join('')}</select></label>
+  ${g.fim?`${S.ol?'<p><b>Espere o professor virar a próxima carta.</b></p>':`<button class="p" data-a="sorteia">Virar a carta da rodada ${n+1}</button>`}${ACOES.map((a,i)=>{const k=g.neg.filter(x=>x.t===a.t).length;return `<div class="ac m"><div><b>${e(a.t)}</b> ${e(a.n)}</div><div class="dir num">${rs(pr[i],2)}<br>${k?va(pr[i]/r.pr[i]-1):''}</div><div class="pq mut">${k?`${k} negócio${k>1?'s':''}, o último entre ${e(g.neg.find(x=>x.t===a.t).de)} e ${e(g.neg.find(x=>x.t===a.t).para)}`:'Sem negócios: a cotação não mudou'}</div></div>`}).join('')}`
+  :`${S.ol?'':'<div class="fila" style="margin-bottom:12px"><button data-a="encerra">Encerrar a negociação</button></div>'}<label>Ação<select id="sel">${ACOES.map((x,k)=>`<option value="${e(x.t)}"${k===i?' selected':''}>${e(x.t)} ${e(x.n)}, ${rs(pr[k],2)}</option>`).join('')}</select></label>
   <div id="quadro"><div class="fig" style="margin:16px 0"><div>Último negócio<b>${rs(pr[i],2)}</b></div><div>Nesta negociação<b>${va(pr[i]/r.pr[i]-1)}</b></div><div>Você tem<b>${(S.q[a.t]||0).toLocaleString('pt-BR')} ${S.q[a.t]===1?'ação':'ações'}</b></div></div>
   <div class="fita" aria-label="Últimos negócios de ${e(a.t)}">${L.slice(0,8).map(x=>`<span class="num">${x.q.toLocaleString('pt-BR')} a <b>${rs(x.p,2)}</b></span>`).join('')||'<span class="mut">Ainda sem negócios desta ação</span>'}</div>
   <div class="duo">${lado('venda','Querem vender','Ninguém vendendo agora.')}${lado('compra','Querem comprar','Ninguém comprando agora.')}</div></div>
@@ -78,38 +80,105 @@ function pregao(R,n,tot){
 }
 const restante=g=>{const s=Math.max(0,g.seg);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 let passo=null;
+// troca só o quadro de ofertas, para não atrapalhar quem está digitando
+function quadro(){const n=document.createElement('div'),f=document.activeElement&&document.activeElement.id;n.innerHTML=equipe();for(const s of ['#quadro','#cx','.topo'])app.querySelector(s).innerHTML=n.querySelector(s).innerHTML;const x=f&&/^of\d/.test(f)&&document.getElementById(f);if(x)x.focus({preventScroll:true})}
 function pulsa(){ // um segundo de negociação
   if(!S||!S.neg||S.neg.fim){clearInterval(passo);passo=null;return}
-  const g=S.neg;g.seg--;if(g.seg<=0)return encerra();
+  const g=S.neg;g.seg--;if(S.ol){const t=document.getElementById('relogio');if(t)t.textContent=restante(g);return}if(g.seg<=0)return encerra();
   const antes=JSON.stringify([g.ofs,g.neg.length]);if(g.seg%2===0)robos(g,S);guarda();
-  // troca só o quadro de ofertas, para não atrapalhar quem está digitando
-  if(antes!==JSON.stringify([g.ofs,g.neg.length])){const n=document.createElement('div'),f=document.activeElement&&document.activeElement.id;n.innerHTML=equipe();for(const s of ['#quadro','#cx','.topo'])app.querySelector(s).innerHTML=n.querySelector(s).innerHTML;const x=f&&/^of\d/.test(f)&&document.getElementById(f);if(x)x.focus({preventScroll:true})}
+  if(antes!==JSON.stringify([g.ofs,g.neg.length]))quadro();
   document.getElementById('relogio').textContent=restante(g);
 }
 const liga=()=>{if(!passo&&S&&S.neg&&!S.neg.fim)passo=setInterval(pulsa,1000)};
 function encerra(){const g=S.neg,r=M()[rodada()-1];g.fim=true;g.ofs=[];S.cot[rodada()]=Object.fromEntries(Object.entries(g.ult));clearInterval(passo);passo=null;muda()}
-const sair=t=>conf==='sair'?`<p class="erro" role="alert">Isso apaga a partida deste aparelho.</p><div class="fila"><button data-a="sair">Apagar e sair</button><button data-a="nao">Continuar</button></div>`:`<button data-a="sair">${t}</button>`;
+const sair=t=>conf==='sair'?`<p class="erro" role="alert">${S.ol&&S.papel==='prof'?'Isso encerra a partida para todas as equipes e apaga os dados.':S.ol?'Depois de sair, a equipe não consegue voltar a esta partida.':'Isso apaga a partida deste aparelho.'}</p><div class="fila"><button data-a="sair">Apagar e sair</button><button data-a="nao">Continuar</button></div>`:`<button data-a="sair">${t}</button>`;
 const debate=()=>`<p>Qual carta mais mexeu com a carteira? O motivo mostrado na tela fez sentido?</p><p>Quem espalhou o dinheiro em setores diferentes sofreu menos nas quedas?</p><p>Quem trocou muito de ação ganhou mais do que quem ficou parado?</p><p>Quem ganhou acertou a análise ou teve sorte? Como daria para saber?</p>`;
 function equipe(){
-  const R=M(),n=rodada(),r=R[n-1],fim=n===S.rod,solo=S.papel==='solo',tot=patr(S,precos(r)),ant=S.hist[n-2],cr=n>1?codResultado(S.p,n,tot):'';
-  let h=`<section class="b rosa"><div class="topo"><div><h1>${e(S.nome)}</h1></div><div class="fig"><div>Patrimônio<b>${rs(tot)}</b></div>${n>1?`<div>Nesta rodada<b>${va(tot/ant-1)}</b></div><div>Desde o início<b>${va(tot/CAP-1)}</b></div>`:''}<div>Selic<b>${r.selic.toLocaleString('pt-BR')}% ao ano</b></div></div></div>
+  const R=M(),n=rodada(),r=R[n-1],fim=n===S.rod,ol=S.ol,solo=S.papel==='solo',tot=patr(S,precos(r)),ant=S.hist[n-2],cr=n>1?codResultado(S.p,n,tot):'';
+  let h=`${faixaRede()}<section class="b rosa"><div class="topo"><div><h1>${e(S.nome)}</h1></div><div class="fig"><div>Patrimônio<b>${rs(tot)}</b></div>${n>1?`<div>Nesta rodada<b>${va(tot/ant-1)}</b></div><div>Desde o início<b>${va(tot/CAP-1)}</b></div>`:''}<div>Selic<b>${r.selic.toLocaleString('pt-BR')}% ao ano</b></div></div></div>
   ${n>1?`<h2 style="margin-top:24px">${cartasTxt(r.cartas.length)}</h2><div class="cartas">${r.cartas.map(c=>carta(c,abriu?'vira':'')).join('')}</div>`:''}</section>`;
-  if(n>1&&!solo)h+=`<section class="b zona"><div class="topo"><div><h2>Código de resultado</h2><p>Leia para o professor: é ele que coloca a equipe no ranking.</p></div><div class="medio">${fcod(cr)}</div></div></section>`;
+  if(n>1&&!solo&&!S.ol)h+=`<section class="b zona"><div class="topo"><div><h2>Código de resultado</h2><p>Leia para o professor: é ele que coloca a equipe no ranking.</p></div><div class="medio">${fcod(cr)}</div></div></section>`;
   if(fim){
     const [A,B]=refs(R);
-    return h+`<section class="b"><h2>${tot>=B[n-1]?'A equipe superou a Selic':'A Selic rendeu mais que a equipe'}</h2><p class="leg"><span><i style="background:var(--anil)"></i>${e(S.nome)}</span><span><i style="background:var(--s2)"></i>Um pouco de cada ação</span><span><i style="background:var(--s3)"></i>Tudo na Selic</span></p><svg id="graf" role="img" aria-label="Evolução do patrimônio por rodada. Os valores estão na tabela abaixo."></svg><p id="dica" class="num mut" aria-live="polite">Toque no gráfico para ver os valores de cada rodada.</p>
+    return h+(ol?`<section class="b zona"><h2>Ranking final</h2>${S.fase==='fim'?classifica(R,n):'<p>O professor vai mostrar o ranking em instantes.</p>'}</section>`:'')+`<section class="b"><h2>${tot>=B[n-1]?'A equipe superou a Selic':'A Selic rendeu mais que a equipe'}</h2><p class="leg"><span><i style="background:var(--anil)"></i>${e(S.nome)}</span><span><i style="background:var(--s2)"></i>Um pouco de cada ação</span><span><i style="background:var(--s3)"></i>Tudo na Selic</span></p><svg id="graf" role="img" aria-label="Evolução do patrimônio por rodada. Os valores estão na tabela abaixo."></svg><p id="dica" class="num mut" aria-live="polite">Toque no gráfico para ver os valores de cada rodada.</p>
     <details><summary>Ver os valores em tabela</summary><div class="scroll"><table><tr><th>Rodada</th><th>Equipe</th><th>Cada ação</th><th>Selic</th></tr>${S.hist.map((v,i)=>`<tr class="num"><td>${i+1}</td><td>${rs(v)}</td><td>${rs(A[i])}</td><td>${rs(B[i])}</td></tr>`).join('')}</table></div></details></section><section class="b zona"><h2>Para discutir</h2>${debate()}</section>${tabela(r)}<section class="b">${sair('Sair da partida')}</section>`;
   }
   const mudou=JSON.stringify([S.q,S.cx])!==JSON.stringify([S.ini.q,S.ini.cx]);
-  const acao=S.fech?`<form data-f="rodada"><h2>Carteira fechada</h2><p>Espere o professor liberar o código da rodada ${n+1}.</p><div class="fila"><input id="crod" class="cod" style="max-width:220px" maxlength="7" autocomplete="off" autocapitalize="characters" aria-label="Código da rodada ${n+1}" placeholder="Código" required><button class="p">Abrir rodada ${n+1}</button></div>${erro?`<p class="erro" role="alert">${erro}</p>`:''}</form>`
+  const acao=S.fech&&ol?`<h2>Carteira fechada</h2><p>${S.eqs.filter(t=>t.fech>=n).length} de ${S.eqs.length} equipes já fecharam. Espere o professor abrir a negociação ou virar a próxima carta.</p>`:S.fech?`<form data-f="rodada"><h2>Carteira fechada</h2><p>Espere o professor liberar o código da rodada ${n+1}.</p><div class="fila"><input id="crod" class="cod" style="max-width:220px" maxlength="7" autocomplete="off" autocapitalize="characters" aria-label="Código da rodada ${n+1}" placeholder="Código" required><button class="p">Abrir rodada ${n+1}</button></div>${erro?`<p class="erro" role="alert">${erro}</p>`:''}</form>`
    :solo?`<div class="fila"><button class="p" data-a="negociar">Negociar com outras equipes</button><button data-a="sorteia">Pular e virar a carta da rodada ${n+1}</button></div>`:conf==='fecha'?`<p class="erro" role="alert">Depois de fechar, não dá para mudar até a próxima rodada.</p><div class="fila"><button class="p" data-a="fecha">Confirmar e fechar</button><button data-a="nao">Ainda não</button></div>`:`<button class="p" data-a="fecha">Fechar carteira</button>`;
-  if(solo&&S.neg)return h+pregao(R,n,tot);
+  if(S.neg)return h+pregao(R,n,tot);
   return h+`<div class="b fixo"><div class="fila"><span><b>Rodada ${n} de ${S.rod}</b></span><span class="num">Na Selic: <b id="cx">${rs(S.cx)}</b></span></div></div>
   <section class="b">${S.fech?acao+'<h2 style="margin-top:28px">Sua carteira</h2>':`<h2>${n===1?'Monte a carteira inicial':'Comprar, vender ou esperar?'}</h2><p>Os botões movem cerca de ${rs(PASSO)} por toque, ou digite a quantidade de ações. O que não for investido rende a Selic.</p><div class="fila" style="margin-bottom:16px"><button data-a="igual">Dividir igualmente</button><button data-a="zera">Vender tudo</button><button data-a="desfaz"${mudou?'':' disabled'}>Desfazer mudanças</button></div>`}
   ${erro&&!S.fech?`<p class="erro" role="alert">${erro}</p>`:''}
   ${ACOES.map((a,i)=>{const q=S.q[a.t]||0,v=q*r.pr[i];return `<div class="ac"><div><b>${e(a.t)}</b> ${e(a.n)}<details data-d="${a.t}"><summary class="n">${e(a.set)}</summary>${sens(a)}</details></div><div class="dir num">${rs(r.pr[i],2)}${n>1?'<br>'+va(r.va[i]):''}</div>
   ${S.fech?`<div class="num">${q.toLocaleString('pt-BR')} ações</div>`:`<div class="qt"><button id="m${i}" data-a="menos" data-i="${i}" aria-label="Vender ${e(a.n)}"${q?'':' disabled'}>−</button><input id="q${i}" data-q="${i}" inputmode="numeric" value="${q}" aria-label="Quantidade de ações de ${e(a.n)}"><button id="c${i}" data-a="mais" data-i="${i}" aria-label="Comprar ${e(a.n)}"${S.cx<r.pr[i]?' disabled':''}>+</button></div>`}<div class="dir num">${q?`<b>${rs(v)}</b><div class="n">${Math.round(v/tot*100)}% do total</div>`:'<span class="mut">R$ 0</span>'}</div>${n>1?`<div class="pq mut">${pqs(r.pq[i])}</div>`:''}</div>`}).join('')}
-  ${S.fech?'':`<div style="margin-top:24px">${acao}</div>`}</section><section class="b">${sair('Sair da partida')}</section>`;
+  ${S.fech?'':`<div style="margin-top:24px">${acao}</div>`}</section><section class="b">${ol?'':sair('Sair da partida')}</section>`;
+}
+/* ===== Partida conectada: professor e sincronização ===== */
+let falhas=0,laco=null,salvando=null;
+const faixaRede=()=>falhas>1?`<div class="b" style="background:var(--tinta);color:#fff;padding-block:10px" role="alert">Sem conexão com a partida. Tentando de novo…</div>`:'';
+const carteiras=(R,n)=>{const pr=S.neg?precos(R[n-1]):R[n-1].fim;return S.eqs.map(t=>({n:t.n,v:t.cart?refaz(t.cart,R,n,CAP).vale(pr):0}))};
+function classifica(R,n){const v=S.eqs;S.eqs=carteiras(R,n).map(t=>({n:t.n,r:{[n]:t.v}}));const h=S.eqs.length?ranking(R,n):'';S.eqs=v;return h}
+function conduz(){
+  const R=M(),n=rodada(),r=R[n-1],ult=n===S.rod,f=S.fase,pr=precos(r),fecharam=S.eqs.filter(t=>t.fech>=n).length,falta=S.eqs.length-fecharam;
+  const cab=`${faixaRede()}<section class="b sol"><div class="topo"><div><h1>${f==='fim'?'Resultado final':`Rodada ${n} de ${S.rod}`}</h1></div><div class="fig"><div>Código da partida<b>${S.p}</b></div><div>Selic<b>${r.selic.toLocaleString('pt-BR')}% ao ano</b></div></div></div>`;
+  const aviso=erro?`<p class="erro" role="alert">${erro}</p>`:'',fim=`<section class="b">${sair(f==='fim'?'Encerrar e criar outra partida':'Encerrar partida')}</section>`;
+  const time=`<div><h2>Equipes</h2>${S.eqs.length?'':'<p class="mut">As equipes aparecem aqui quando entram.</p>'}${S.eqs.map(t=>`<div class="of"><div><b>${e(t.n)}</b><div class="n ${t.fech>=n?'':'mut'}">${ult?'':t.fech>=n?'Carteira fechada':'Decidindo'}</div></div><button data-a="oltira" data-i="${t.id}" id="tira${t.id}" aria-label="Remover ${e(t.n)}" style="min-width:44px;padding:0 10px">${conf==='oltira'+t.id?'Remover?':'×'}</button></div>`).join('')}</div>`;
+  if(f==='fim')return `${cab}</section><section class="b"><div class="duo"><div><h2>Ranking</h2>${classifica(R,n)||'<p>Nenhuma equipe jogou.</p>'}</div><div><h2>Para discutir com a turma</h2>${debate()}</div></div></section><section class="b zona"><h2>As cartas da partida</h2><div class="cartas">${R.flatMap(x=>x.cartas).map(c=>carta(c)).join('')}</div></section>${fim}`;
+  const vira=`<button class="${f==='pos'?'p':''}" data-a="olcarta" id="olcarta">${conf==='olcarta'?'Confirmar: virar a carta':`Virar a carta da rodada ${n+1}`}</button>`,pend=conf.startsWith('ol')&&!conf.startsWith('oltira')?`<p class="erro" role="alert">${f==='negocia'?'A negociação ainda está aberta e será encerrada.':`${falta===1?'1 equipe ainda não fechou':falta+' equipes ainda não fecharam'} a carteira. Vale o que elas montaram até agora.`}</p>`:'';
+  if(f==='negocia'||f==='pos'){
+    const g=S.neg,mx=ACOES.map((a,i)=>({a,p:pr[i],v:pr[i]/r.pr[i]-1,k:g.neg.filter(x=>x.t===a.t)})).filter(x=>x.k.length);
+    return `${cab}<div class="fila" style="margin-top:20px;gap:12px 32px">${f==='negocia'?`<span class="gigante num" id="relogio" role="timer" style="margin:0">${restante(g)}</span><div><h2>Negociação aberta</h2><p>As equipes estão comprando e vendendo entre si.</p></div>`:'<div><h2>Negociação encerrada</h2><p>O preço do último negócio de cada ação virou a cotação.</p></div>'}</div></section>
+    <section class="b"><div class="fila" style="margin-bottom:24px">${f==='negocia'?'<button class="p" data-a="olfecha">Encerrar a negociação</button>':vira}</div>${pend}${aviso}<div class="duo"><div><h2>Cotações</h2>${mx.map(x=>`<div class="of"><div><b>${e(x.a.t)}</b> ${e(x.a.n)}<div class="n mut">${x.k.length} negócio${x.k.length>1?'s':''}</div></div><div class="dir num"><b>${rs(x.p,2)}</b><br>${va(x.v)}</div></div>`).join('')||'<p class="mut">Ainda sem negócios. As cotações continuam as da carta.</p>'}</div><div><h2>Últimos negócios</h2>${g.neg.slice(0,12).map(x=>`<div class="of"><div><b>${e(x.para)}</b> comprou ${x.q.toLocaleString('pt-BR')} ${e(x.t)} de <b>${e(x.de)}</b></div><div class="num">${rs(x.p,2)}</div></div>`).join('')||`<p class="mut">${g.ofs.length} ofertas abertas.</p>`}</div></div></section><section class="b zona"><h2>Ranking agora</h2>${classifica(R,n)}</section>${fim}`;
+  }
+  const acoes=ult?`<button class="p" data-a="olfim">Mostrar o ranking final</button>`:`<p class="mut">${S.eqs.length?`${fecharam} de ${S.eqs.length} equipes fecharam a carteira.`:'Espere as equipes entrarem.'}</p><h3 class="grupo">Negociação entre equipes</h3><div class="fila" style="margin:8px 0 16px">${[3,5,8].map(m=>`<button data-a="olneg" data-m="${m}" id="olneg${m}"${S.eqs.length<2?' disabled':''}>${conf==='olneg'+m?'Confirmar: abrir':`Abrir por ${m} min`}</button>`).join('')}</div>${vira}${pend}`;
+  return `${cab}${n===1?`<p style="margin-top:16px">Abram esta página no celular, escolham o nome da equipe e digitem o código:</p><div class="gigante">${S.p}</div>`:`<h2 style="margin-top:20px">${cartasTxt(r.cartas.length)}</h2><div class="cartas">${r.cartas.map(c=>carta(c,abriu?'vira':'')).join('')}</div>`}</section>
+  <section class="b"><div class="duo">${time}<div>${n>1?`<h2>Ranking</h2>${classifica(R,n)||''}`:''}<h2 style="margin-top:16px">${ult?'Última rodada':'Próximo passo'}</h2>${acoes}${aviso}</div></div></section>${tabela(r)}${fim}`;
+}
+const quem=()=>S.papel==='prof'?{cod:S.p,chave:S.ch}:{cod:S.p,chave:S.ch,eq:S.id};
+// envia uma ação e atualiza a tela com a resposta do banco
+async function manda(a,d){const x=await pede(a,{...quem(),...d});if(!S)return;nova();erro=avisoDe(x);await sinc(true)}
+const salva=(f)=>pede('salvar',{...quem(),rodada:rodada(),q:S.q,cx:S.cx,fechar:!!f});
+function agenda(){clearTimeout(salvando);salvando=setTimeout(()=>{salvando=null;salva()},500)}
+async function fecha(){clearTimeout(salvando);salvando=null;const x=await salva(true);if(!S)return;nova();if(x.erro&&x.erro!=='fechada'){erro=avisoDe(x);muda()}await sinc()}
+// busca o estado da partida. Só redesenha quando algo que aparece na tela mudou
+async function sinc(forca){
+  clearTimeout(laco);if(!S||!S.ol)return;
+  const s=S,x=await pede('estado',{...quem(),ver:s.ver||0});if(S!==s)return;
+  clearTimeout(laco);const caiu=falhas>1;
+  if(x.erro){
+    if(x.erro==='rede'){falhas++;if(falhas===2)desenha()}
+    else{S=null;guarda();erro=x.erro==='partida'?'O professor encerrou esta partida.':'A equipe saiu desta partida.';tela='inicio';await recarregaBaralho();desenha();return}
+  }else{falhas=0;if(x.cods)aplica(x,forca||caiu);else{if(s.neg&&!s.neg.fim)s.neg.seg=x.resta;if(forca||caiu)desenha()}
+    // a tela do professor encerra a negociação quando o tempo acaba
+    if(s.papel==='prof'&&s.fase==='negocia'&&x.resta<=0){await pede('encerrar',{...quem(),rodada:rodada()});laco=setTimeout(sinc,100);return}}
+  laco=setTimeout(sinc,S.fase==='negocia'?1500:falhas?5000:2500);
+}
+function aplica(x,forca){
+  const s=S,n0=s.cods.length,f0=s.fase,ass=JSON.stringify([s.fech,s.fase==='aberta'&&!s.fech?0:s.eqs,s.cods.length]);
+  s.ver=x.ver;s.cods=x.cods;s.cot=x.cot;s.fase=x.fase;s.eqs=x.eqs;
+  const n=rodada(),novaCarta=n-1!==n0,R=M();
+  if(x.fase==='negocia'||x.fase==='pos'){
+    const ult={};for(const k of [...x.neg].reverse())ult[k.t]=+k.p;
+    const num=l=>l.map(o=>({...o,p:+o.p,q:+o.q})),v=s.neg||{};
+    s.neg={ref:x.ref,ult,neg:num(x.neg),ofs:num(x.ofs),seg:x.resta||0,sel:v.sel||ACOES[0].t,r:v.r||null,fim:x.fase==='pos',ol:true};
+  }else s.neg=null;
+  if(s.papel==='equipe'){
+    const c=refaz(x.cart,R,n,CAP);s.hist=c.hist;
+    const jaFoi=x.cart&&x.cart[n];
+    if(novaCarta){clearTimeout(salvando);salvando=null}
+    // enquanto a equipe decide, vale o que está no aparelho dela
+    if(novaCarta||x.fech>=n||x.fase!=='aberta'){s.q=c.q;s.cx=c.cx}
+    if(novaCarta||!s.visto){s.ini={q:{...c.q},cx:c.cx};s.visto=true}
+    s.fech=x.fech>=n;
+    if(!jaFoi&&x.fase!=='fim'&&x.fase!=='pos'&&n<s.rod)salva().then(()=>sinc()); // registra a carteira logo ao entrar na rodada
+  }
+  guarda();
+  if(novaCarta){nova();return topo()}
+  if(s.fase!==f0){nova();muda();liga();return scrollTo(0,0)}
+  if(s.papel==='equipe'&&s.neg&&!s.neg.fim&&!forca&&document.getElementById('quadro')){quadro();liga();return}
+  if(forca||s.papel==='prof'||ass!==JSON.stringify([s.fech,s.fase==='aberta'&&!s.fech?0:s.eqs,s.cods.length]))desenha();
+  liga();
 }
 /* ===== Gráfico final ===== */
 function grafico(){
@@ -128,7 +197,7 @@ function grafico(){
 let tela='inicio';
 function desenha(){
   const f=document.activeElement&&document.activeElement.id,pos=document.activeElement&&document.activeElement.tagName==='INPUT'?document.activeElement.selectionStart:null,y=scrollY,ab=[...app.querySelectorAll('details[data-d][open]')].map(d=>d.dataset.d);
-  app.innerHTML=!S?(tela==='criar'?criar():inicio()):S.papel==='prof'?professor():equipe();
+  app.innerHTML=!S?(tela==='criar'?criar():inicio()):S.papel==='prof'?(S.ol?conduz():professor()):equipe();
   for(const d of app.querySelectorAll('details[data-d]'))if(ab.includes(d.dataset.d))d.open=true;
   scrollTo(0,y);if(f){const x=document.getElementById(f);if(x){x.focus({preventScroll:true});if(pos!=null&&x.setSelectionRange)try{x.setSelectionRange(pos,pos)}catch(z){}}}
   grafico();abriu=false;
@@ -144,20 +213,26 @@ function negocia(i,alvo){ // compra ou vende até a quantidade pedida, limitada 
 }
 function avanca(c){S.cods.push(c);const r=M()[S.cods.length];S.cx=Math.round(S.cx*(1+r.rf)*100)/100;S.hist.push(patr(S,r.pr));S.neg=null;S.ini={q:{...S.q},cx:S.cx};S.fech=false}
 const faz={
+  offline(){const rod=+val('rod');S=comeca('prof',novaPartida(rod),rod,'');topo()},
+  olneg(b,c){const falta=S.eqs.some(t=>t.fech<rodada());if(falta&&c!=='olneg'+b.dataset.m){conf='olneg'+b.dataset.m;return muda()}const r=M()[rodada()-1];manda('negociar',{rodada:rodada(),seg:b.dataset.m*60,ref:Object.fromEntries(ACOES.map((a,i)=>[a.t,r.pr[i]]))})},
+  olfecha(){manda('encerrar',{rodada:rodada()})},
+  olcarta(b,c){const falta=S.fase==='aberta'&&S.eqs.some(t=>t.fech<rodada());if((falta||S.fase==='negocia')&&c!=='olcarta'){conf='olcarta';return muda()}manda('avancar',{rodada:rodada(),rc:novaRodada(S.p,rodada()+1)})},
+  olfim(){manda('fim',{rodada:rodada()})},
+  oltira(b,c){const i=+b.dataset.i;if(c!=='oltira'+i){conf='oltira'+i;return muda()}manda('remover',{id:i})},
   negociar(){const r=M()[rodada()-1];S.neg=abrePregao(r.pr,S.nome);topo();liga()},
   encerra(){encerra()},
-  aceita(b){erro=aceita(S.neg,+b.dataset.i,S,S.nome)||'';muda()},
-  cancela(b){S.neg.ofs=S.neg.ofs.filter(o=>o.id!==+b.dataset.i);muda()},
+  aceita(b){if(S.ol)return manda('aceitar',{id:+b.dataset.i});erro=aceita(S.neg,+b.dataset.i,S,S.nome)||'';muda()},
+  cancela(b){if(S.ol)return manda('cancelar',{id:+b.dataset.i});S.neg.ofs=S.neg.ofs.filter(o=>o.id!==+b.dataset.i);muda()},
   prof(){tela='criar';topo()},volta(){tela='inicio';topo()},
   treino(){S=comeca('solo',novaPartida(6),6,'Treino');topo()},
   nao(){muda()},
-  sair(b,c){if(c!=='sair'){conf='sair';return muda()}S=null;guarda();clearInterval(tempo&&tempo.id);location.hash==='#teste'?location.assign('editor.html'):location.reload()},
+  async sair(b,c){if(c!=='sair'){conf='sair';return muda()}if(S.ol&&S.papel==='prof')await pede('apagar',{cod:S.p,chave:S.ch});S=null;guarda();clearInterval(tempo&&tempo.id);location.hash==='#teste'?location.assign('editor.html'):location.reload()},
   mais(b){const i=+b.dataset.i,p=M()[rodada()-1].pr[i],q=S.q[ACOES[i].t]||0;negocia(i,q+Math.min(Math.max(1,Math.round(PASSO/p)),Math.floor((S.cx+1e-6)/p)));muda()},
   menos(b){const i=+b.dataset.i,p=M()[rodada()-1].pr[i],q=S.q[ACOES[i].t]||0;negocia(i,q-Math.max(1,Math.round(PASSO/p)));muda()},
   igual(){const r=M()[rodada()-1],v=patr(S,r.pr)/ACOES.length;ACOES.forEach((a,i)=>negocia(i,0));ACOES.forEach((a,i)=>negocia(i,v/r.pr[i]));muda()},
   zera(){ACOES.forEach((a,i)=>negocia(i,0));muda()},
   desfaz(){S.q={...S.ini.q};S.cx=S.ini.cx;muda()},
-  fecha(b,c){if(c!=='fecha'){conf='fecha';return muda()}S.fech=true;muda()},
+  fecha(b,c){if(c!=='fecha'){conf='fecha';return muda()}if(S.ol)return fecha();S.fech=true;muda()},
   sorteia(){avanca(novaRodada(S.p,rodada()+1));topo()},
   libera(b,c){if(c!=='libera'){conf='libera';return muda()}S.cods.push(novaRodada(S.p,rodada()+1));S.fase='codigo';if(tempo){clearInterval(tempo.id);tempo=null}topo()},
   vira(){S.fase='aberta';topo()},fim(){S.fase='fim';topo()},
@@ -165,19 +240,30 @@ const faz={
   tempo(b){if(tempo)clearInterval(tempo.id);tempo={fim:Date.now()+b.dataset.m*60000};tempo.id=setInterval(()=>{const x=document.getElementById('relogio');if(x)x.textContent=relogio()},500);desenha()}
 };
 function relogio(){if(!tempo)return '0:00';const s=Math.max(0,Math.ceil((tempo.fim-Date.now())/1000));if(!s)return 'Tempo!';return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-app.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const c=conf;nova();faz[b.dataset.a](b,c)});
+app.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const c=conf;nova();const a=b.dataset.a;faz[a](b,c);if(S&&S.ol&&S.papel==='equipe'&&['mais','menos','igual','zera','desfaz'].includes(a))agenda()});
 const val=i=>document.getElementById(i).value.trim();
 const envia={
-  oferta(){const g=S.neg,l=val('olado'),q=+val('oq').replace(/\D/g,''),p=+val('op').replace(/\./g,m=>val('op').includes(',')?'':m).replace(',','.');erro=oferece(g,{eq:S.nome,lado:l,t:g.sel,q,p},S)||'';g.r=erro?{l,q:val('oq'),p:val('op')}:null;muda()},
-  entrar(){const nome=val('nome'),p=lePartida(val('cod'));if(!p||!nome||p.outro){const c=val('cod');erro=p&&p.outro?'O baralho deste aparelho é diferente do usado pelo professor. Recarregue a página e tente de novo.':'Código de partida inválido. Confira com o professor.';desenha();document.getElementById('nome').value=nome;document.getElementById('cod').value=c;return}S=comeca('equipe',p.cod,p.rod,nome);topo()},
-  criar(){const rod=+val('rod');S=comeca('prof',novaPartida(rod),rod,'');topo()},
+  oferta(){const g=S.neg,l=val('olado'),q=+val('oq').replace(/\D/g,''),p=+val('op').replace(/\./g,m=>val('op').includes(',')?'':m).replace(',','.');const o={eq:S.nome,lado:l,t:g.sel,q,p};if(S.ol){const c={...g,ofs:[...g.ofs]};erro=oferece(c,o,S)||'';if(!erro){g.r=null;return manda('ofertar',{lado:l,t:o.t,q,p:o.p})}}else erro=oferece(g,o,S)||'';g.r=erro?{l,q:val('oq'),p:val('op')}:null;muda()},
+  async entrar(){
+    const nome=val('nome'),c=val('cod'),k=limpa(c),volta=m=>{espera=false;erro=m;desenha();document.getElementById('nome').value=nome;document.getElementById('cod').value=c};
+    if(k.length===5){const p=lePartida(k);if(!p||p.outro)return volta(p?'O baralho deste aparelho é diferente do usado pelo professor. Recarregue a página e tente de novo.':ERROS.partida);S=comeca('equipe',p.cod,p.rod,nome);return topo()} // partida sem conexão
+    if(k.length!==4||!nome)return volta(ERROS.partida);
+    const ch=segredo(),x=await pede('entrar',{cod:k,nome,chave:ch});if(x.erro)return volta(avisoDe(x));
+    prepara(x.bar);S={...comeca('equipe',k,x.rod,nome),ol:true,ch,id:x.id,ver:0};topo();sinc()},
+  async criar(){
+    const rod=+val('rod');espera=true;desenha();document.getElementById('rod').value=rod;
+    const ch=segredo();let x,k;for(let i=0;i<5;i++){k=sorte(4);x=await pede('criar',{cod:k,chave:ch,rod,bar:BAR});if(x.erro!=='repetido')break}
+    espera=false;if(x.erro){semRede=true;erro=avisoDe(x);desenha();document.getElementById('rod').value=rod;return}
+    S={...comeca('prof',k,rod,''),ol:true,ch,ver:0};topo();sinc()},
   equipe(){const n=val('neq');if(!n)return;if(S.eqs.some(t=>t.n.toLowerCase()===n.toLowerCase()))erro='Já existe uma equipe com esse nome.';else S.eqs.push({n,r:{},c:{}});muda();document.getElementById('neq').focus()},
   rodada(){const n=rodada()+1,t=val('crod'),c=validaRodada(S.p,n,t);if(!c){erro=`Este não é o código da rodada ${n}. Confira as letras.`;desenha();document.getElementById('crod').value=t;return}avanca(c);topo()}
 };
 app.addEventListener('submit',ev=>{ev.preventDefault();nova();envia[ev.target.dataset.f]()});
-app.addEventListener('change',ev=>{const x=ev.target;if(x.id==='sel'){nova();S.neg.sel=x.value;S.neg.r=null;x.blur();return muda()}if(x.dataset.q){nova();negocia(+x.dataset.q,+x.value.replace(/\D/g,''));muda()}});
+app.addEventListener('change',ev=>{const x=ev.target;if(x.id==='sel'){nova();S.neg.sel=x.value;S.neg.r=null;x.blur();return muda()}if(x.dataset.q){nova();negocia(+x.dataset.q,+x.value.replace(/\D/g,''));muda();if(S.ol)agenda()}});
 app.addEventListener('input',ev=>{const x=ev.target;if(x.id==='oq'||x.id==='op'||x.id==='olado'){S.neg.r={l:val('olado'),q:document.getElementById('oq').value,p:document.getElementById('op').value};return}if(!x.id.startsWith('res'))return;const t=S.eqs[x.dataset.i],n=rodada(),c=limpa(x.value);if(c.length<7)return;nova();const v=leResultado(S.p,n,c);if(v==null){erro=`O código ${c} não confere com a rodada ${n}. Peça para a equipe repetir.`;delete t.r[n];delete t.c[n];guarda();desenha();document.getElementById(x.id).value=c;return}t.r[n]=v;t.c[n]=c;muda()});
 const ro=new ResizeObserver(grafico);ro.observe(app);
+let padrao=null;
+async function recarregaBaralho(){if(padrao)prepara(padrao)}
 // carrega o baralho; "#teste" usa o rascunho do editor
 async function carrega(){
   let B;const teste=location.hash==='#teste';
@@ -187,10 +273,11 @@ async function carrega(){
     if(!B){const x=await fetch('baralho.json',{cache:'no-cache'});if(!x.ok)throw Error('O arquivo baralho.json não foi encontrado.');B=await x.json()}
     const er=valida(B);if(er.length)throw Error(er.join(' '));
   }catch(x){if(!S){app.innerHTML=`<section class="b rosa"><h1>Não deu para abrir o baralho</h1><p>${e(x.message)}</p><p>Recarregue a página. Se você acabou de editar as cartas, confira o arquivo no editor.</p></section>`;return}}
-  prepara(S&&S.bar||B);document.getElementById('data').textContent=BAR.cotacoesDe||'';
+  padrao=B;prepara(S&&S.bar||B);document.getElementById('data').textContent=BAR.cotacoesDe||'';
   if(teste)S=comeca('solo',novaPartida(6),6,'Teste');
-  desenha();liga();
+  desenha();liga();sinc();
 }
+addEventListener('online',()=>sinc());document.addEventListener('visibilitychange',()=>{if(!document.hidden)sinc()});
 carrega();
 }
 </script></body></html>
