@@ -1,0 +1,24 @@
+# Consulta o banco do Simulador da Bolsa três vezes por dia.
+# O plano gratuito do Supabase pausa projetos com pouco uso em sete dias.
+# A chave abaixo é a pública, a mesma que já está na página (simulador-bolsa/rede.js).
+name: Simulador - manter o banco ativo
+on:
+  schedule:
+    - cron: '17 9,15,21 * * *' # 6h17, 12h17 e 18h17 em Blumenau
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/simulador-banco.yml']
+permissions: {}
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consultar o baralho publicado
+        run: |
+          r=$(curl -sS --fail-with-body --retry 4 --retry-delay 20 --retry-all-errors -m 30 \
+            https://oxypxhdrnkduqsmnlueb.supabase.co/rest/v1/rpc/bolsa \
+            -H 'apikey: sb_publishable_PHkm_YWpq6ywTrycZEM94g_7ODgO1-K' \
+            -H 'Content-Type: application/json' -d '{"acao":"baralho","d":{}}')
+          echo "${r:0:80}"
+          echo "$r" | jq -e 'has("b")' > /dev/null || { echo "::error::O banco do simulador não respondeu. Veja se o projeto está pausado no Supabase."; exit 1; }
