@@ -66,13 +66,12 @@ footer{font-size:14px;color:var(--mut)}
 .grupo{margin:20px 0 0;font-size:18px}
 
 .capa{display:grid;gap:28px clamp(32px,6vw,88px);align-items:center}
-.marca{display:flex;align-items:center;gap:clamp(14px,2.4vw,28px);margin-bottom:clamp(24px,4vw,44px)}
+.marca{display:flex;align-items:center;gap:clamp(14px,2.4vw,28px);margin-bottom:clamp(16px,2.4vw,28px)}
 .marca>a{flex:none}.marca img{display:block;width:clamp(148px,19vw,230px);height:auto}
-.marca>div{border-left:2px solid var(--anil);padding:4px 0 4px clamp(14px,2.4vw,28px)}
-.marca p{margin:0;line-height:1.35}.marca .curso{font:800 clamp(23px,2.8vw,34px)/1.05 "Alegreya Sans","Work Sans",sans-serif;color:var(--anil);margin-bottom:8px}
-.capa h1{color:var(--anil);margin-bottom:10px}.capa .lema{font-size:18px;margin:0}
+.marca h1{border-left:2px solid var(--anil);padding:6px 0 6px clamp(14px,2.4vw,28px);margin:0;line-height:1}
+.capa h1{color:var(--anil)}.capa .lema{font-size:18px;margin:0}
 a{color:var(--anil);text-underline-offset:3px}.sol a{color:inherit}
 @media(min-width:900px){.capa{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
-@media(max-width:600px){.capa h1{font-size:clamp(38px,11.4vw,46px);white-space:nowrap}.marca p{font-size:15px}}
+@media(max-width:600px){.capa h1{font-size:clamp(31px,10vw,44px)}}
 a.bt{display:inline-block;padding:11px 18px;border-radius:6px;background:var(--ouro);color:#14284f;font-weight:600;text-decoration:none}
 .sol button.p:disabled{background:none;border-color:#fff;color:#fff;opacity:.6}
