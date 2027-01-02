@@ -38,10 +38,12 @@ function inicio(){
   <div class="fila" style="margin-top:14px"><button data-a="prof">Sou professor</button><button data-a="treino">Treinar sem turma</button></div></div><div class="leque">${ex.map(c=>carta(c)).join('')}</div></div></section>
   <section class="b"><h2>Como se joga</h2><ol class="passos"><li><b>Alocação inicial</b>Na rodada 1, cada equipe recebe ${rs(CAP)} e compra as ações que quiser. O que sobra rende a Selic.</li><li><b>Carta de impacto</b>Da rodada 2 em diante, sai de uma a três cartas: guerra, safra recorde, corte de juros.</li><li><b>Preços mudam</b>Cada ação reage do seu jeito, e a tela mostra o motivo. A equipe decide se compra, vende ou espera.</li><li><b>Negociação</b>O professor pode abrir um pregão entre as equipes. O preço do último negócio fechado vira a cotação.</li><li><b>Ranking</b>No fim, vence o maior patrimônio. Todos discutem o que deu certo.</li></ol></section>
   <section class="b zona"><h2>Como os preços mudam</h2><div class="duo"><div><p>Cada carta mexe com fatores como dólar, juros, petróleo e consumo. Cada ação tem uma sensibilidade a cada fator.</p><p>A variação da rodada soma cinco partes: o rendimento da Selic com um prêmio pelo risco, o efeito das cartas, um eco da rodada anterior, a oscilação geral do mercado e a oscilação de cada empresa.</p></div><div><p>O eco pode prolongar o movimento ou corrigi-lo, e por isso não dá para adivinhar a rodada seguinte olhando a última.</p><p>O baralho é equilibrado para que nenhuma ação tenha vantagem por causa das cartas. Cada rodada equivale a três meses.</p></div></div></section>
-  <section class="b"><h2>As ${ACOES.length} ações do jogo</h2>${[['De Santa Catarina',ACOES.filter(a=>a.cid)],['Do resto do Brasil',ACOES.filter(a=>!a.cid)]].map(([t,l])=>l.length?`<h3 class="grupo">${t}</h3><div class="duo" style="gap:0 40px">${l.map(a=>`<div style="border-top:1px solid var(--lin);padding:12px 0"><b>${e(a.t)}</b> ${e(a.n)}, ${rs(a.p,2)}<details><summary>${e(a.set)}${a.cid?', '+e(a.cid):''}: o que move o preço</summary>${sens({...a,cid:''})}</details></div>`).join('')}</div>`:'').join('')}<p style="margin-top:24px"><a href="editor.html" style="color:var(--anil)">Editar cartas e empresas</a></p></section>`;
+  <section class="b"><h2>As ${ACOES.length} ações do jogo</h2>${[['De Santa Catarina',ACOES.filter(a=>a.cid)],['Do resto do Brasil',ACOES.filter(a=>!a.cid)]].map(([t,l])=>l.length?`<h3 class="grupo">${t}</h3><div class="duo" style="gap:0 40px">${l.map(a=>`<div style="border-top:1px solid var(--lin);padding:12px 0"><b>${e(a.t)}</b> ${e(a.n)}, ${rs(a.p,2)}<details><summary>${e(a.set)}${a.cid?', '+e(a.cid):''}: o que move o preço</summary>${sens({...a,cid:''})}</details></div>`).join('')}</div>`:'').join('')}</section>`;
 }
-function criar(){return `<section class="b rosa"><div class="duo"><div><h1>Conduzir uma partida</h1><p>Este aparelho será o do professor. Projete a tela para a turma: ela mostra o código da partida, as cartas e o ranking.</p>
-  <form class="painel" data-f="criar"><label>Número de rodadas<select id="rod">${[3,4,5,6,7,8,9,10].map(n=>`<option value="${n}"${n===6?' selected':''}>${n} rodadas (1 de alocação e ${n-1} com cartas)</option>`).join('')}</select></label>${erro?`<p class="erro" role="alert">${erro}</p>`:''}<button class="p"${espera?' disabled':''}>${espera?'Criando…':'Criar partida'}</button>${semRede?'<p style="margin-top:12px">Se a internet não ajudar, dá para jogar com códigos lidos em voz alta.</p><button type="button" data-a="offline">Criar partida sem conexão</button>':''}</form><button class="l" data-a="volta">Voltar</button></div>
+function criar(){return `<section class="b rosa"><div class="topo" style="margin-bottom:20px"><div><h1>Área do professor</h1></div><button data-a="psai">Sair da área</button></div><div class="duo"><div>
+  <form class="painel" data-f="criar"><h2>Nova partida</h2><p>Projete esta tela para a turma: ela mostra o código da partida, as cartas e o ranking.</p><label>Número de rodadas<select id="rod">${[3,4,5,6,7,8,9,10].map(n=>`<option value="${n}"${n===6?' selected':''}>${n} rodadas (1 de alocação e ${n-1} com cartas)</option>`).join('')}</select></label>${erro?`<p class="erro" role="alert">${erro}</p>`:''}<button class="p"${espera?' disabled':''}>${espera?'Criando…':'Criar partida'}</button>${semRede?'<p style="margin-top:12px">Se a internet não ajudar, dá para jogar com códigos lidos em voz alta.</p><button type="button" data-a="offline">Criar partida sem conexão</button>':''}</form>
+  <div class="painel" style="margin-top:20px"><h2>Cartas e empresas</h2><p>Crie cartas, mude os efeitos e escolha as empresas do jogo.</p><button data-a="pedita">Abrir o editor</button></div>
+  <details style="margin-top:20px"><summary>Mudar a senha</summary><form data-f="senha" style="margin-top:12px"><label>Senha atual<input type="password" id="sa" autocomplete="current-password" required></label><label>Nova senha, com 10 caracteres ou mais<input type="password" id="sn" autocomplete="new-password" minlength="10" maxlength="72" required></label><button>Mudar a senha</button> <span id="sok" role="status"></span></form></details></div>
   <div><h2>Roteiro da aula</h2><p>1. As equipes entram com o código da partida, cada uma no próprio aparelho, e aparecem na sua tela.</p><p>2. Elas montam a carteira e a fecham. Você vê quem já terminou.</p><p>3. Se quiser, abra a negociação: as equipes compram e vendem entre si, e o último negócio vira a cotação.</p><p>4. Vire a carta. Os preços mudam em todos os aparelhos e o ranking se atualiza sozinho.</p><p>5. Repita até a última rodada. Reserve de 5 a 10 minutos para cada uma.</p></div></div></section>`}
 const tabela=r=>`<section class="b"><h2>${r.n===1?'Preços iniciais':'O que aconteceu com os preços'}</h2>${ACOES.map((a,i)=>`<div class="ac m"><div><b>${e(a.t)}</b> ${e(a.n)}<div class="n">${e(a.set)}</div></div><div class="dir num">${rs(r.pr[i],2)}${r.n>1?'<br>'+va(r.va[i]):''}</div><div class="pq mut">${r.n>1?pqs(r.pq[i]):e(a.d)}</div></div>`).join('')}</section>`;
 // referências: dividir igualmente entre todas as ações, sem mexer, e deixar tudo na Selic
@@ -148,7 +150,7 @@ async function sinc(forca){
   clearTimeout(laco);const caiu=falhas>1;
   if(x.erro){
     if(x.erro==='rede'){falhas++;if(falhas===2)desenha()}
-    else{S=null;guarda();erro=x.erro==='partida'?'O professor encerrou esta partida.':'A equipe saiu desta partida.';tela='inicio';await recarregaBaralho();desenha();return}
+    else{if(s.papel==='prof')location.hash='#professor';S=null;guarda();erro=x.erro==='partida'?'O professor encerrou esta partida.':'A equipe saiu desta partida.';tela='inicio';await recarregaBaralho();desenha();return}
   }else{falhas=0;if(x.cods)aplica(x,forca||caiu);else{if(s.neg&&!s.neg.fim)s.neg.seg=x.resta;if(forca||caiu)desenha()}
     // a tela do professor encerra a negociação quando o tempo acaba
     if(s.papel==='prof'&&s.fase==='negocia'&&x.resta<=0){await pede('encerrar',{...quem(),rodada:rodada()});laco=setTimeout(sinc,100);return}}
@@ -212,6 +214,13 @@ function negocia(i,alvo){ // compra ou vende até a quantidade pedida, limitada 
   S.cx=Math.max(0,Math.round((S.cx-(alvo-q)*p)*100)/100);if(alvo)S.q[t]=alvo;else delete S.q[t];
 }
 function avanca(c){S.cods.push(c);const r=M()[S.cods.length];S.cx=Math.round(S.cx*(1+r.rf)*100)/100;S.hist.push(patr(S,r.pr));S.neg=null;S.ini={q:{...S.q},cx:S.cx};S.fech=false}
+// só mostra a área depois que o banco confirma o acesso
+async function area(er){
+  app.innerHTML='<section class="b rosa"><h1>Área do professor</h1><p role="status">Conferindo o acesso…</p></section>';
+  if(!er&&await prof.confere()){tela='criar';if(location.hash!=='#professor')history.replaceState(null,'','#professor');return topo()}
+  app.innerHTML=telaSenha(er||'');scrollTo(0,0);const s=document.getElementById('senha');s.focus();
+  document.getElementById('fsenha').onsubmit=async ev=>{ev.preventDefault();ev.stopPropagation();const b=ev.target.querySelector('button');b.disabled=true;const m=await prof.entra(s.value);area(m)};
+}
 const faz={
   offline(){const rod=+val('rod');S=comeca('prof',novaPartida(rod),rod,'');topo()},
   olneg(b,c){const falta=S.eqs.some(t=>t.fech<rodada());if(falta&&c!=='olneg'+b.dataset.m){conf='olneg'+b.dataset.m;return muda()}const r=M()[rodada()-1];manda('negociar',{rodada:rodada(),seg:b.dataset.m*60,ref:Object.fromEntries(ACOES.map((a,i)=>[a.t,r.pr[i]]))})},
@@ -223,10 +232,10 @@ const faz={
   encerra(){encerra()},
   aceita(b){if(S.ol)return manda('aceitar',{id:+b.dataset.i});erro=aceita(S.neg,+b.dataset.i,S,S.nome)||'';muda()},
   cancela(b){if(S.ol)return manda('cancelar',{id:+b.dataset.i});S.neg.ofs=S.neg.ofs.filter(o=>o.id!==+b.dataset.i);muda()},
-  prof(){tela='criar';topo()},volta(){tela='inicio';topo()},
+  prof(){area()},pedita(){location.assign('editor.html')},async psai(){await prof.sai();tela='inicio';history.replaceState(null,'',location.pathname);topo()},volta(){tela='inicio';topo()},
   treino(){S=comeca('solo',novaPartida(6),6,'Treino');topo()},
   nao(){muda()},
-  async sair(b,c){if(c!=='sair'){conf='sair';return muda()}if(S.ol&&S.papel==='prof')await pede('apagar',{cod:S.p,chave:S.ch});S=null;guarda();clearInterval(tempo&&tempo.id);location.hash==='#teste'?location.assign('editor.html'):location.reload()},
+  async sair(b,c){if(c!=='sair'){conf='sair';return muda()}const s=S;S=null;if(s.ol&&s.papel==='prof')await pede('apagar',{cod:s.p,chave:s.ch});guarda();clearInterval(tempo&&tempo.id);location.hash==='#teste'?location.assign('editor.html'):location.reload()},
   mais(b){const i=+b.dataset.i,p=M()[rodada()-1].pr[i],q=S.q[ACOES[i].t]||0;negocia(i,q+Math.min(Math.max(1,Math.round(PASSO/p)),Math.floor((S.cx+1e-6)/p)));muda()},
   menos(b){const i=+b.dataset.i,p=M()[rodada()-1].pr[i],q=S.q[ACOES[i].t]||0;negocia(i,q-Math.max(1,Math.round(PASSO/p)));muda()},
   igual(){const r=M()[rodada()-1],v=patr(S,r.pr)/ACOES.length;ACOES.forEach((a,i)=>negocia(i,0));ACOES.forEach((a,i)=>negocia(i,v/r.pr[i]));muda()},
@@ -252,9 +261,10 @@ const envia={
     prepara(x.bar);S={...comeca('equipe',k,x.rod,nome),ol:true,ch,id:x.id,ver:0};topo();sinc()},
   async criar(){
     const rod=+val('rod');espera=true;desenha();document.getElementById('rod').value=rod;
-    const ch=segredo();let x,k;for(let i=0;i<5;i++){k=sorte(4);x=await pede('criar',{cod:k,chave:ch,rod,bar:BAR});if(x.erro!=='repetido')break}
-    espera=false;if(x.erro){semRede=true;erro=avisoDe(x);desenha();document.getElementById('rod').value=rod;return}
+    const ch=segredo();let x,k;for(let i=0;i<5;i++){k=sorte(4);x=await pede('criar',{tk:prof.tk,cod:k,chave:ch,rod,bar:BAR});if(x.erro!=='repetido')break}
+    espera=false;if(x.erro==='acesso'){prof.tk='';return area(avisoDe(x))}if(x.erro){semRede=true;erro=avisoDe(x);desenha();document.getElementById('rod').value=rod;return}
     S={...comeca('prof',k,rod,''),ol:true,ch,ver:0};topo();sinc()},
+  async senha(){const o=document.getElementById('sok'),x=await pede('trocar_senha',{tk:prof.tk,senha:document.getElementById('sa').value,nova:document.getElementById('sn').value});o.textContent=avisoDe(x)||'Senha alterada.';if(!x.erro)o.closest('form').reset()},
   equipe(){const n=val('neq');if(!n)return;if(S.eqs.some(t=>t.n.toLowerCase()===n.toLowerCase()))erro='Já existe uma equipe com esse nome.';else S.eqs.push({n,r:{},c:{}});muda();document.getElementById('neq').focus()},
   rodada(){const n=rodada()+1,t=val('crod'),c=validaRodada(S.p,n,t);if(!c){erro=`Este não é o código da rodada ${n}. Confira as letras.`;desenha();document.getElementById('crod').value=t;return}avanca(c);topo()}
 };
@@ -270,14 +280,16 @@ async function carrega(){
   try{S=teste?null:JSON.parse(localStorage.getItem(CH))||null}catch(x){S=null}
   try{
     if(teste)B=JSON.parse(localStorage.getItem('simulador-bolsa-rascunho'));
+    if(!B)B=(await pede('baralho',{},5000)).b; // publicado pelo editor; se não houver, vale o arquivo original
     if(!B){const x=await fetch('baralho.json',{cache:'no-cache'});if(!x.ok)throw Error('O arquivo baralho.json não foi encontrado.');B=await x.json()}
     const er=valida(B);if(er.length)throw Error(er.join(' '));
   }catch(x){if(!S){app.innerHTML=`<section class="b rosa"><h1>Não deu para abrir o baralho</h1><p>${e(x.message)}</p><p>Recarregue a página. Se você acabou de editar as cartas, confira o arquivo no editor.</p></section>`;return}}
   padrao=B;prepara(S&&S.bar||B);document.getElementById('data').textContent=BAR.cotacoesDe||'';
   if(teste)S=comeca('solo',novaPartida(6),6,'Teste');
+  if(!S&&location.hash==='#professor')return area();
   desenha();liga();sinc();
 }
-addEventListener('online',()=>sinc());document.addEventListener('visibilitychange',()=>{if(!document.hidden)sinc()});
+addEventListener('hashchange',()=>{if(location.hash==='#professor'&&!S)area()});addEventListener('online',()=>sinc());document.addEventListener('visibilitychange',()=>{if(!document.hidden)sinc()});
 carrega();
 }
 </script></body></html>

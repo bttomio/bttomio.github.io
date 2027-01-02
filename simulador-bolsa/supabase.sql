@@ -1,8 +1,12 @@
 -- Simulador da Bolsa: banco de dados da partida.
 -- Cole tudo no SQL Editor do Supabase e clique em Run. Pode rodar de novo sem perder nada.
+-- No fim aparece a senha da área do professor. Anote: ela não fica guardada em lugar nenhum.
 -- As tabelas ficam fechadas. A página só conversa com a função "bolsa", que confere a chave de cada aparelho.
 create schema if not exists bolsa_dados;
 revoke all on schema bolsa_dados from public;
+
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
 
 create table if not exists bolsa_dados.partida (
   cod text primary key, chave text not null, rod int not null, bar jsonb not null,
@@ -20,18 +24,70 @@ create table if not exists bolsa_dados.negocio (
   id bigint generated always as identity primary key, cod text not null references bolsa_dados.partida on delete cascade,
   rodada int not null, t text not null, q int not null, p numeric not null, de text not null, para text not null);
 create index if not exists negocio_cod on bolsa_dados.negocio (cod, rodada);
+-- área do professor: senha embaralhada, acessos abertos, tentativas erradas e baralho publicado
+create table if not exists bolsa_dados.senha (um boolean primary key default true check (um), h text not null);
+create table if not exists bolsa_dados.acesso (h text primary key, ate timestamptz not null);
+create table if not exists bolsa_dados.erro_senha (em timestamptz not null default now());
+create table if not exists bolsa_dados.baralho (um boolean primary key default true check (um), b jsonb not null);
+alter table bolsa_dados.senha enable row level security;
+alter table bolsa_dados.acesso enable row level security;
+alter table bolsa_dados.erro_senha enable row level security;
+alter table bolsa_dados.baralho enable row level security;
 alter table bolsa_dados.partida enable row level security;
 alter table bolsa_dados.equipe enable row level security;
 alter table bolsa_dados.oferta enable row level security;
 alter table bolsa_dados.negocio enable row level security;
+
+-- cria uma senha nova. Só quem entra no painel do Supabase consegue chamar
+create or replace function bolsa_dados.nova_senha() returns text language plpgsql set search_path = '' as $$
+declare s text := ''; b bytea := extensions.gen_random_bytes(12);
+begin
+  for i in 0..11 loop
+    if i in (4, 8) then s := s || '-'; end if;
+    s := s || substr('23456789abcdefghjkmnpqrstuvwxyz2', get_byte(b, i) % 32 + 1, 1);
+  end loop;
+  insert into bolsa_dados.senha(h) values (extensions.crypt(s, extensions.gen_salt('bf', 10))) on conflict (um) do update set h = excluded.h;
+  delete from bolsa_dados.acesso; delete from bolsa_dados.erro_senha;
+  return 'Senha da área do professor: ' || s;
+end $$;
+revoke all on function bolsa_dados.nova_senha() from public;
 
 create or replace function public.bolsa(acao text, d jsonb) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
   c text := d->>'cod'; h text := encode(sha256(convert_to(coalesce(d->>'chave',''),'UTF8')),'hex');
   m bolsa_dados.partida; e bolsa_dados.equipe; o bolsa_dados.oferta; comp bolsa_dados.equipe; vend bolsa_dados.equipe;
-  prof boolean := false; n int; r text; q0 int; cx0 numeric; lq int; lc numeric; tot numeric; v_q int; v_p numeric; v_t text; x numeric;
+  prof boolean := false; n int; r text; q0 int; cx0 numeric; lq int; lc numeric; tot numeric; dono boolean; tk text; v_q int; v_p numeric; v_t text; x numeric;
 begin
+  -- área do professor
+  if acao = 'baralho' then return jsonb_build_object('b', (select b from bolsa_dados.baralho)); end if;
+  if acao = 'login' then
+    delete from bolsa_dados.erro_senha where em < now() - interval '10 minutes';
+    if (select count(*) from bolsa_dados.erro_senha) >= 20 then return '{"erro":"espera"}'; end if;
+    if not exists (select 1 from bolsa_dados.senha s where s.h = extensions.crypt(left(coalesce(d->>'senha',''), 72), s.h)) then
+      insert into bolsa_dados.erro_senha default values; return '{"erro":"senha"}';
+    end if;
+    tk := encode(extensions.gen_random_bytes(24), 'hex');
+    delete from bolsa_dados.acesso where ate < now();
+    insert into bolsa_dados.acesso values (encode(sha256(convert_to(tk,'UTF8')),'hex'), now() + interval '12 hours');
+    return jsonb_build_object('tk', tk);
+  end if;
+  dono := exists (select 1 from bolsa_dados.acesso where bolsa_dados.acesso.h = encode(sha256(convert_to(coalesce(d->>'tk',''),'UTF8')),'hex') and ate > now());
+  if acao in ('acesso','sair','salvar_baralho','trocar_senha','criar') and not dono then return '{"erro":"acesso"}'; end if;
+  if acao = 'acesso' then return '{"ok":true}'; end if;
+  if acao = 'sair' then delete from bolsa_dados.acesso where bolsa_dados.acesso.h = encode(sha256(convert_to(d->>'tk','UTF8')),'hex'); return '{"ok":true}'; end if;
+  if acao = 'salvar_baralho' then
+    if length(d->>'b') > 200000 or jsonb_typeof(d->'b'->'cartas') is distinct from 'array' or jsonb_typeof(d->'b'->'empresas') is distinct from 'array' then return '{"erro":"dados"}'; end if;
+    insert into bolsa_dados.baralho(b) values (d->'b') on conflict (um) do update set b = excluded.b;
+    return '{"ok":true}';
+  end if;
+  if acao = 'trocar_senha' then
+    if length(d->>'nova') not between 10 and 72 then return '{"erro":"curta"}'; end if;
+    if not exists (select 1 from bolsa_dados.senha s where s.h = extensions.crypt(left(coalesce(d->>'senha',''), 72), s.h)) then return '{"erro":"senha"}'; end if;
+    update bolsa_dados.senha set h = extensions.crypt(d->>'nova', extensions.gen_salt('bf', 10)) where um;
+    delete from bolsa_dados.acesso where bolsa_dados.acesso.h <> encode(sha256(convert_to(d->>'tk','UTF8')),'hex');
+    return '{"ok":true}';
+  end if;
   if acao = 'criar' then
     delete from bolsa_dados.partida where criada < now() - interval '7 days';
     if (select count(*) from bolsa_dados.partida) >= 300 then return '{"erro":"cheio"}'; end if;
@@ -170,4 +226,4 @@ end $$;
 revoke all on function public.bolsa(text, jsonb) from public;
 grant execute on function public.bolsa(text, jsonb) to anon, authenticated;
 notify pgrst, 'reload schema';
-select 'Pronto! Pode voltar ao simulador.' as resultado;
+select 'Pronto! ' || case when exists (select 1 from bolsa_dados.senha) then 'A senha do professor continua a mesma.' else bolsa_dados.nova_senha() end as resultado;

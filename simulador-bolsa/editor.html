@@ -18,12 +18,11 @@ ol li{margin-bottom:10px}a{color:var(--anil)}fieldset{border:0;padding:0;margin:
 @media(max-width:1000px){.ver{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.ed{grid-template-columns:minmax(0,1fr)}.lista{position:static;max-height:240px}.fx{grid-template-columns:minmax(0,1fr) auto}.fx input{grid-column:1/-1;order:3}}
 </style></head><body>
-<section class="b sol"><div class="topo"><div><h1>Editor do baralho</h1></div><div class="fila"><button id="testar">Testar no simulador</button><button class="p" id="publicar">Publicar alterações</button></div></div><p id="aviso" style="margin:14px 0 0" role="status">Carregando o baralho…</p></section>
-<section class="b zona" id="passos" hidden><h2>Publicar em três passos</h2><ol><li><button id="copiar">Copiar o baralho</button> <span id="copiado" role="status"></span></li><li>Abra o <a id="gh" target="_blank" rel="noopener" href="https://github.com/bttomio/bttomio.github.io/edit/master/simulador-bolsa/baralho.json">arquivo baralho.json no GitHub</a>, com a sua conta. Clique no texto, selecione tudo (Ctrl+A) e cole (Ctrl+V).</li><li>Clique em "Commit changes". Em um ou dois minutos, o simulador usa as novas cartas.</li></ol><p>Publique antes da aula. Uma partida em andamento continua com o baralho com que começou, mas ninguém novo consegue entrar nela.</p><textarea id="saida" readonly aria-label="Conteúdo do baralho" rows="5"></textarea></section>
+<div id="porta"></div><div id="tudo" hidden><section class="b sol"><div class="topo"><div><h1>Editor do baralho</h1></div><div class="fila"><button id="testar">Testar no simulador</button><button class="p" id="publicar">Publicar alterações</button></div></div><p id="aviso" style="margin:14px 0 0" role="status">Carregando o baralho…</p></section>
 <main class="b"><div class="fila" role="tablist" style="margin-bottom:20px"><button role="tab" id="tcartas">Cartas</button><button role="tab" id="templ">Empresas</button></div><div class="ed"><div><button id="nova" style="width:100%;margin-bottom:12px">Nova carta</button><div class="lista" id="lista"></div></div><div id="form"></div></div></main>
-<section class="b zona"><h2>Cópia de segurança</h2><p>O rascunho fica salvo neste navegador. Para levar a outro computador, baixe o arquivo e abra-o lá.</p><div class="fila"><button id="baixar">Baixar baralho.json</button><label style="margin:0">Abrir arquivo<input type="file" id="abrir" accept=".json,application/json"></label><button id="descartar">Descartar o rascunho</button></div></section>
-<footer class="b"><a href="./">Voltar ao simulador</a></footer>
-<script src="motor.js"></script><script src="figuras.js"></script>
+<section class="b zona"><h2>Cópia de segurança</h2><p>O rascunho fica salvo neste navegador. Para levar a outro computador, baixe o arquivo e abra-o lá.</p><div class="fila"><button id="baixar">Baixar baralho.json</button><button id="original">Voltar às cartas originais</button><label style="margin:0">Abrir arquivo<input type="file" id="abrir" accept=".json,application/json"></label><button id="descartar">Descartar o rascunho</button></div></section>
+<footer class="b"><a href="./#professor">Voltar à área do professor</a></footer></div>
+<script src="motor.js"></script><script src="figuras.js"></script><script src="rede.js"></script>
 <script>
 {
 const CH='simulador-bolsa-rascunho',$=i=>document.getElementById(i),e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -34,7 +33,7 @@ const mudou=()=>texto(B)!==pub;
 function situacao(){
   const er=valida(B),m=mudou();
   $('aviso').innerHTML=er.length?'<b>Corrija antes de testar ou publicar:</b> '+er.slice(0,4).map(e).join(' '):m?'Rascunho salvo neste navegador. Os estudantes só veem as mudanças depois que você publicar.':'Este é o baralho publicado. Escolha um item para editar ou crie um novo.';
-  $('testar').disabled=!!er.length;$('publicar').disabled=!!er.length||!m;if(er.length||!m)$('passos').hidden=true;$('saida').value=texto(B);$('copiado').textContent='';
+  $('testar').disabled=!!er.length;$('publicar').disabled=!!er.length||!m;
 }
 function salva(){try{mudou()?localStorage.setItem(CH,JSON.stringify(B)):localStorage.removeItem(CH)}catch(x){}situacao()}
 function desLista(){$('lista').innerHTML=lista().map((x,i)=>`<button data-k="${i}"${i===k?' aria-current="true"':''}>${e(nome(x))}</button>`).join('');$('nova').textContent=aba==='cartas'?'Nova carta':'Nova empresa';$('tcartas').setAttribute('aria-selected',aba==='cartas');$('templ').setAttribute('aria-selected',aba==='empresas')}
@@ -89,10 +88,17 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('button')
   else if(t.id==='dupl'){const n=structuredClone(item());if(aba==='cartas'){n.id=novoId();n.titulo+=' (cópia)'}else{n.codigo+='X'}lista().splice(k+1,0,n);troca(aba,k+1);salva()}
   else if(t.id==='excl'){if(c!=='excl'){certeza='excl';t.textContent='Confirmar: excluir';return}const x=item();lista().splice(k,1);if(aba==='empresas')for(const y of B.cartas)delete y.empresas[x.codigo];troca(aba,Math.max(0,k-1));salva()}
   else if(t.id==='testar'){try{localStorage.setItem(CH,JSON.stringify(B));location.assign('./#teste')}catch(x){$('aviso').textContent='Este navegador não deixa salvar o rascunho, então não dá para testar.'}}
-  else if(t.id==='publicar'){$('passos').hidden=false;$('passos').scrollIntoView()}
-  else if(t.id==='copiar'){try{await navigator.clipboard.writeText(texto(B));$('copiado').textContent='Copiado.'}catch(x){$('saida').focus();$('saida').select();$('copiado').textContent='Use Ctrl+C para copiar o texto selecionado abaixo.'}}
+  else if(t.id==='publicar'){t.disabled=true;t.textContent='Publicando…';const x=await pede('salvar_baralho',{tk:prof.tk,b:B});t.textContent='Publicar alterações';if(x.erro==='acesso'){prof.tk='';return porta(avisoDe(x))}if(x.erro){t.disabled=false;$('aviso').textContent=x.erro==='rede'?'Sem conexão com o banco. O rascunho continua salvo aqui.':avisoDe(x);return}pub=texto(B);salva();$('aviso').textContent='Publicado. As próximas partidas já usam estas cartas. Partidas em andamento não mudam.'}
+  else if(t.id==='original'){if(c!=='orig'){certeza='orig';t.textContent='Confirmar: voltar às originais';return}t.textContent='Voltar às cartas originais';try{B=await(await fetch('baralho.json',{cache:'no-cache'})).json();troca('cartas',0);salva()}catch(x){$('aviso').textContent='Sem conexão. Tente de novo.'}}
   else if(t.id==='baixar'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto(B)],{type:'application/json'}));a.download='baralho.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
   else if(t.id==='descartar'){if(c!=='desc'){certeza='desc';t.textContent='Confirmar: descartar';return}t.textContent='Descartar o rascunho';B=JSON.parse(pub);troca('cartas',0);salva()}});
-(async()=>{try{const r=await fetch('baralho.json',{cache:'no-cache'});if(!r.ok)throw 0;B=await r.json();pub=texto(B);try{B=JSON.parse(localStorage.getItem(CH))||B}catch(x){}tudo()}catch(x){$('aviso').textContent='Não deu para carregar o baralho. Recarregue a página.'}})();
+// nada do editor aparece antes de o banco confirmar o acesso; quem salva também é conferido lá
+async function porta(er){
+  if(!er&&await prof.confere()){$('porta').innerHTML='';$('tudo').hidden=false;return carrega()}
+  $('tudo').hidden=true;$('porta').innerHTML=telaSenha(er||'');$('senha').focus();
+  $('fsenha').onsubmit=async ev=>{ev.preventDefault();ev.target.querySelector('button').disabled=true;porta(await prof.entra($('senha').value))};
+}
+async function carrega(){try{const x=await pede('baralho',{});if(x.erro)throw 0;const b=x.b||await(await fetch('baralho.json',{cache:'no-cache'})).json();pub=texto(b);B=JSON.parse(pub);try{B=JSON.parse(localStorage.getItem(CH))||B}catch(x){}tudo()}catch(x){$('aviso').textContent='Não deu para carregar o baralho. Recarregue a página.'}}
+porta();
 }
 </script></body></html>
