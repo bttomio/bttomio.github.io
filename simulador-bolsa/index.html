@@ -1,253 +1,49 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Simulador da Bolsa</title>
-<meta name="claude:search" content="Jogo educativo em português que simula a bolsa de valores brasileira em rodadas, para estudantes do ensino médio. Cada equipe monta uma carteira com 12 ações no próprio aparelho; o professor conduz com códigos, sorteia cartas de impacto no mundo e vê o ranking. Visual de cordel, com cartas em rosa, amarelo e azul. Também chamado de simulador de investimentos, stock market game.">
+<meta name="claude:search" content="Jogo educativo em português que simula a bolsa de valores brasileira em rodadas, para estudantes do ensino médio. Cada equipe monta uma carteira com ações da B3, várias de Santa Catarina, no próprio aparelho; o professor conduz com códigos, sorteia cartas de impacto no mundo e vê o ranking. Visual de cordel, com cartas em rosa, amarelo e azul. Também chamado de simulador de investimentos, stock market game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bevan&family=Work+Sans:wght@400;600;700&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17131a);--ink:light-dark(#16130f,#f6f1f3);--mut:light-dark(#5c555b,#b9afb8);--lin:light-dark(#d9d3d7,#3d3541);--zona:light-dark(#f4f1f3,#231d27);--anil:light-dark(#1746c9,#6f94ff);--sobre:light-dark(#fff,#0d1024);--cai:light-dark(#b3261e,#ff8f80);--s2:light-dark(#c2410c,#e0662e);--s3:light-dark(#0f8a6a,#1f9e7c);--rosa:#ff9db5;--sol:#ffd23f;--ceu:#9fd0f5;--tinta:#16130f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Bevan,Rockwell,Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 12px;text-wrap:balance}
-h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px}
-p{margin:0 0 12px;max-width:66ch}
-.b{padding:clamp(24px,3.5vw,48px) max(16px,calc(50vw - 600px))}
-.rosa{background:var(--rosa);color:var(--tinta)}.sol{background:var(--sol);color:var(--tinta)}.zona{background:var(--zona)}
-.rosa,.sol,.carta{--ink:#16130f;--mut:#453a40;--anil:#1746c9;--sobre:#fff;--cai:#9c1710;--lin:#16130f;--bg:#fff}
-.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:clamp(20px,4vw,48px);align-items:start}
-button,input,select{font:inherit;color:inherit}
-button{min-height:44px;padding:8px 18px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
-button.p{background:var(--anil);border-color:var(--anil);color:var(--sobre)}
-button:disabled{opacity:.45;cursor:default}
-button.l{border:0;background:none;padding:8px 0;text-decoration:underline;text-underline-offset:3px;font-weight:600}
-input,select{min-height:44px;width:100%;padding:8px 12px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);font-size:16px}
-:focus-visible{outline:3px solid var(--anil);outline-offset:2px}
-label{display:block;font-weight:600;margin-bottom:10px}label input,label select{margin-top:4px;font-weight:400}
-.cod{text-transform:uppercase;letter-spacing:.14em;font-weight:700}
-.erro{color:var(--cai);font-weight:600;min-height:0;margin:6px 0}
-.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.mut{color:var(--mut)}.num{font-variant-numeric:tabular-nums}
-.painel{background:#fff;color:var(--tinta);border:3px solid var(--tinta);padding:20px;border-radius:6px}
-.leque{display:flex;justify-content:center;padding:10px 0 0}
-.leque .carta{width:38%;max-width:250px;margin:0 -12px;padding:8px}.leque .carta:nth-child(1){transform:rotate(-7deg) translateY(12px)}.leque .carta:nth-child(2){z-index:1}.leque .carta:nth-child(3){transform:rotate(7deg) translateY(12px)}
-.leque .carta p,.leque .tom{display:none}.leque h3{font-size:clamp(13px,1.5vw,17px);margin:0;text-align:center}
-.carta{background:var(--papel);color:var(--tinta);padding:12px;border:3px solid var(--tinta);outline:2px solid var(--papel);outline-offset:-9px;box-shadow:inset 0 0 0 6px var(--papel),inset 0 0 0 8px var(--tinta);border-radius:4px}
-.carta>*{margin-inline:10px}.carta svg{display:block;width:calc(100% - 20px);height:auto;margin-top:8px;color:var(--tinta)}.leque .carta>*{margin-inline:4px}.leque .carta svg{width:calc(100% - 8px)}.leque .carta h3{padding-bottom:10px}
-.carta h3{font-size:22px;margin-top:8px}.carta p{font-size:16px}.tom{font-weight:700;font-size:15px;margin-bottom:6px}
-.cartas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),340px));gap:20px;margin-top:16px}
-@media(min-width:760px){.cartas:has(.carta:only-child){grid-template-columns:minmax(0,860px)}.cartas .carta:only-child{display:grid;grid-template-columns:320px 1fr;column-gap:8px;padding:18px}.cartas .carta:only-child svg{grid-row:1/9}.cartas .carta:only-child h3{font-size:34px;align-self:end}.cartas .carta:only-child p{font-size:19px}}
-@media(prefers-reduced-motion:no-preference){.vira{animation:v .55s ease-out both}.vira:nth-child(2){animation-delay:.2s}.vira:nth-child(3){animation-delay:.4s}@keyframes v{from{transform:perspective(900px) rotateY(85deg)}}}
-.passos{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:24px}
-.passos b{display:block;font-size:18px;margin-bottom:4px}
-.topo{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-end;justify-content:space-between}
-.topo h1{font-size:clamp(28px,4vw,40px);margin:0;overflow-wrap:anywhere}
-.fig{display:flex;flex-wrap:wrap;gap:12px 32px}.fig b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}
-.ac{border-top:1px solid var(--lin);padding:12px 0;display:grid;grid-template-columns:minmax(0,1.5fr) 110px 226px 120px;gap:6px 18px;align-items:center}
-.ac.m{grid-template-columns:minmax(0,1.3fr) 120px minmax(0,2fr)}
-.ac b{font-size:17px}.ac .n{font-size:15px;color:var(--mut)}.ac .pq{grid-column:1/-1;font-size:15px}.ac.m .pq{grid-column:auto}
-.dir{text-align:right}.up{color:var(--anil);font-weight:600}.dn{color:var(--cai);font-weight:600}
-.qt{display:grid;grid-template-columns:44px 1fr 44px;gap:6px}.qt button{padding:0;font-size:22px;line-height:1}.qt input{text-align:center;padding:4px}
-summary{cursor:pointer;min-height:32px;text-decoration:underline;text-underline-offset:3px}
-details p{margin:4px 0;font-size:15px}
-@media(max-width:720px){.ac{grid-template-columns:minmax(0,1fr) auto}.ac.m{grid-template-columns:minmax(0,1fr) auto}.ac.m .pq{grid-column:1/-1}.ac .qt{max-width:220px}}
-.fixo{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding-block:10px}
-.fixo .fila{justify-content:space-between}
-.gigante{font:400 clamp(44px,11vw,120px)/1.1 Bevan,Rockwell,serif;letter-spacing:.06em;margin:8px 0 16px}
-.medio{font:400 clamp(30px,6vw,48px)/1.1 Bevan,Rockwell,serif;letter-spacing:.06em}
-.rk{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:8px 0}
-.rk i{grid-column:2/-1;height:16px;border-radius:0 4px 4px 0;background:var(--anil);display:block}.rk.ref i{background:var(--mut)}.rk b{overflow-wrap:anywhere}
-.eq{display:grid;grid-template-columns:minmax(0,1fr) 150px 110px 44px;gap:8px 12px;align-items:center;border-top:1px solid var(--lin);padding:8px 0}
-.eq button{padding:0}@media(max-width:600px){.eq{grid-template-columns:minmax(0,1fr) 44px}.eq>*:nth-child(4){order:-1}.eq>*:nth-child(1){order:-2}}
-#graf{width:100%;height:260px;display:block;touch-action:pan-y}.leg{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px}.leg i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
-table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:right;padding:6px 8px;border-top:1px solid var(--lin)}td:first-child,th:first-child{text-align:left}.scroll{overflow-x:auto}
-footer{font-size:14px;color:var(--mut)}
-</style></head><body>
+<link rel="stylesheet" href="estilo.css">
+</head><body>
 <main id="app"></main>
-<footer class="b">Projeto educacional independente, sem vínculo com a B3 nem com as empresas citadas. Os preços partem do fechamento de 30/12/2026 e, dali em diante, são fictícios. Nada aqui é recomendação de investimento. O nome da equipe e a carteira ficam guardados só neste aparelho.</footer>
+<footer class="b">Projeto educacional independente, sem vínculo com a B3 nem com as empresas citadas. Os preços partem do fechamento de <span id="data">30/12/2026</span> e, dali em diante, são fictícios. Nada aqui é recomendação de investimento. O nome da equipe e a carteira ficam guardados só neste aparelho.</footer>
+<script src="motor.js"></script>
+<script src="mercado.js"></script>
+<script src="figuras.js"></script>
 <script>
 {
-/* ===== Motor do simulador: ações, cartas e algoritmo de preços =====
-   Retorno de cada ação em uma rodada (trimestre):
-   r = Selic do trimestre + prêmio de risco
-     + soma(sensibilidade da ação × força do fator nas cartas) × intensidade
-     + eco da rodada anterior (o mercado prolonga ou corrige o movimento)
-     + oscilação geral do mercado + oscilação própria da empresa
-   Tudo sai do código da rodada: o mesmo código dá o mesmo resultado em qualquer aparelho. */
-const FAT = {
-  M:['Mercado otimista','Medo no mercado'], D:['Dólar mais caro','Dólar mais barato'],
-  J:['Juros em alta','Juros em queda'], P:['Petróleo mais caro','Petróleo mais barato'],
-  F:['Minério de ferro mais caro','Minério de ferro mais barato'], G:['Grãos mais caros','Grãos mais baratos'],
-  C:['Famílias gastando mais','Famílias gastando menos'], E:['Energia escassa','Energia farta']
-};
-// preço: fechamento de 30/12/2026 (Dados de Mercado). s: variação em % por unidade de cada fator
-const ACOES = [
-  {t:'PETR4',n:'Petrobras',set:'Petróleo',p:41.80,s:{M:4,D:1,P:6},d:'Extrai e refina petróleo. Vende a preços ligados ao mercado internacional.'},
-  {t:'VALE3',n:'Vale',set:'Mineração',p:54.06,s:{M:4,D:2,F:7},d:'Uma das maiores produtoras de minério de ferro do mundo. A China é a principal cliente.'},
-  {t:'ITUB4',n:'Itaú Unibanco',set:'Banco',p:39.47,s:{M:4,D:-1,J:.5,C:2},d:'Maior banco privado do país. Ganha com crédito, cartões e serviços.'},
-  {t:'MGLU3',n:'Magazine Luiza',set:'Varejo',p:8.29,s:{M:5,D:-2,J:-6,C:6},d:'Vende eletrodomésticos e eletrônicos, muitas vezes parcelados.'},
-  {t:'ABEV3',n:'Ambev',set:'Bebidas',p:15.03,s:{M:2,D:-1.5,G:-1.5,C:3},d:'Fabrica cervejas e refrigerantes. Compra cevada e milho como matéria-prima.'},
-  {t:'WEGE3',n:'WEG',set:'Indústria',p:47.27,s:{M:3,D:3,J:-2,E:1},d:'Fabrica motores, geradores e transformadores em Santa Catarina e exporta para o mundo.'},
-  {t:'EMBJ3',n:'Embraer',set:'Aviação',p:114.98,s:{M:5,D:4,J:-1,P:-2},d:'Fabrica aviões comerciais, executivos e militares. Recebe em dólar.'},
-  {t:'SUZB3',n:'Suzano',set:'Papel e celulose',p:48.69,s:{M:2,D:5,P:-.5},d:'Maior produtora mundial de celulose de eucalipto. Quase tudo é exportado.'},
-  {t:'SLCE3',n:'SLC Agrícola',set:'Agronegócio',p:17.26,s:{M:2,D:3,J:-1.5,P:-1,G:6},d:'Planta soja, milho e algodão em grandes fazendas.'},
-  {t:'AXIA3',n:'Axia Energia',set:'Energia',p:49.40,s:{M:3,D:-.5,J:-2,C:.5,E:-3},d:'Antiga Eletrobras. Gera energia principalmente em hidrelétricas, que dependem da chuva.'},
-  {t:'RADL3',n:'RD Saúde',set:'Farmácias',p:15.96,s:{M:2,D:-.5,J:-2.5,C:2},d:'Dona das redes Raia e Drogasil. Remédio se compra até em crise.'},
-  {t:'CYRE3',n:'Cyrela',set:'Construção',p:20.14,s:{M:5,D:-1,J:-6,C:4},d:'Constrói e vende apartamentos, quase sempre financiados.'}
-];
-// tom: bom, ruim, misto. f: força dos fatores. a: efeito direto em uma ação (%). selic: pontos percentuais ao ano
-const CARTAS = [
-  {id:'ucrania',g:'guerra',i:'canhao',tom:'ruim',t:'Guerra na Ucrânia',x:'Dois grandes exportadores de petróleo, gás e trigo entram em guerra.',q:'Com menos oferta, petróleo e grãos sobem. Investidores fogem do risco.',f:{M:-1.5,P:2.5,G:2,D:.5},a:{SLCE3:-5}},
-  {id:'oriente',g:'guerra',i:'canhao',tom:'ruim',t:'Conflito no Oriente Médio',x:'Navios petroleiros deixam de passar por uma rota essencial.',q:'O petróleo dispara e o transporte fica mais caro no mundo todo.',f:{M:-1,P:2,D:.5}},
-  {id:'paz',g:'guerra',i:'pomba',tom:'bom',t:'Acordo de paz',x:'Um conflito longo termina e as rotas comerciais reabrem.',q:'O medo diminui, a bolsa sobe e o petróleo perde o preço de guerra.',f:{M:1.5,P:-1.5}},
-  {id:'pandemia',g:'saude',i:'virus',tom:'ruim',t:'Pandemia',x:'Um vírus novo se espalha e as cidades fecham, como em 2020.',q:'Lojas e fábricas param. O Banco Central corta juros para socorrer a economia.',f:{M:-3,D:2,P:-2.5,C:-2,J:-1},a:{RADL3:8,EMBJ3:-8},selic:-1},
-  {id:'vacina',g:'saude',i:'frasco',tom:'bom',t:'Vacina aprovada',x:'Os testes dão certo e a vacinação começa em vários países.',q:'As pessoas voltam a viajar, trabalhar e comprar.',f:{M:2,C:1.5,P:1},a:{EMBJ3:5}},
-  {id:'crise08',g:'mundo',i:'queda',tom:'ruim',t:'Crise financeira global',x:'Um grande banco americano quebra, como em 2008.',q:'Bancos param de emprestar entre si e o dinheiro corre para o dólar.',f:{M:-3,D:2,P:-2,F:-1.5},a:{ITUB4:-5}},
-  {id:'chinaobra',g:'china',i:'guindaste',tom:'bom',t:'China acelera as obras',x:'O governo chinês lança um pacote de ferrovias, portos e prédios.',q:'Obra usa aço, e aço usa minério de ferro.',f:{F:2.5,M:1,G:.5},a:{SUZB3:3}},
-  {id:'chinafreio',g:'china',i:'guindaste',tom:'ruim',t:'China pisa no freio',x:'Construtoras chinesas quebram e as obras param.',q:'Cai a procura por minério. O Brasil vende menos para seu maior cliente.',f:{F:-2.5,M:-1,D:.5}},
-  {id:'sobejuro',g:'juros',i:'moeda',tom:'ruim',t:'Copom sobe a Selic',x:'O Banco Central aumenta a taxa básica para segurar a inflação.',q:'O crédito encarece: sofre quem vende parcelado. A renda fixa rende mais.',f:{J:1.5,C:-.5,D:-.5},selic:1},
-  {id:'caijuro',g:'juros',i:'moeda',tom:'bom',t:'Copom corta a Selic',x:'Com a inflação controlada, o Banco Central reduz a taxa básica.',q:'O crédito barateia e ajuda lojas e construtoras. A renda fixa rende menos.',f:{J:-1.5,C:.5,M:.5},selic:-1},
-  {id:'opep',g:'petroleo',i:'barril',tom:'misto',t:'Opep corta a produção',x:'Grandes produtores combinam extrair menos petróleo.',q:'Menos oferta, preço maior. Bom para petroleiras, ruim para quem gasta combustível.',f:{P:2,M:-.3}},
-  {id:'petrobarato',g:'petroleo',i:'barril',tom:'misto',t:'Petróleo despenca',x:'Sobra petróleo no mundo e o barril fica barato.',q:'A Petrobras ganha menos por barril. Companhias aéreas e fazendas gastam menos.',f:{P:-2.5,C:.5}},
-  {id:'presal',g:'petroleo',i:'barril',tom:'bom',t:'Novo campo no pré-sal',x:'A Petrobras anuncia uma grande descoberta no fundo do mar.',q:'Mais reservas significam mais lucro esperado no futuro.',f:{M:.3},a:{PETR4:11}},
-  {id:'seca',g:'clima',i:'cacto',tom:'ruim',t:'Seca severa',x:'Falta chuva no Sudeste e no Centro-Oeste.',q:'Hidrelétricas geram menos e a lavoura quebra. O grão fica mais caro.',f:{E:2.5,G:1.5,J:.3,C:-.5},a:{SLCE3:-16}},
-  {id:'safra',g:'clima',i:'espiga',tom:'bom',t:'Safra recorde',x:'O clima ajuda e o campo colhe como nunca.',q:'O volume compensa o preço menor do grão e entram dólares no país.',f:{G:-.8,D:-.5,C:.5},a:{SLCE3:14}},
-  {id:'calor',g:'clima',i:'sol',tom:'misto',t:'Onda de calor',x:'O verão bate recordes e o consumo de energia dispara.',q:'Vende-se mais bebida gelada, e o sistema elétrico fica no limite.',f:{E:1},a:{ABEV3:7,MGLU3:3,WEGE3:2}},
-  {id:'caminhao',g:'brasil',i:'caminhao',tom:'ruim',t:'Greve dos caminhoneiros',x:'As estradas param por dias, como em 2018.',q:'Produtos não chegam às lojas nem aos portos.',f:{M:-1,C:-1.5},a:{PETR4:-8,SUZB3:-3,SLCE3:-3}},
-  {id:'politica',g:'brasil',i:'congresso',tom:'ruim',t:'Crise política em Brasília',x:'Governo e Congresso entram em choque e projetos travam.',q:'A incerteza afasta investidores, encarece o dólar e pressiona os juros.',f:{M:-1.5,D:1.5,J:1}},
-  {id:'reforma',g:'brasil',i:'congresso',tom:'bom',t:'Reforma econômica aprovada',x:'O Congresso aprova mudanças que melhoram as contas públicas.',q:'Cresce a confiança de que o país vai pagar suas dívidas.',f:{M:1.5,D:-1,J:-1}},
-  {id:'grau',g:'nota',i:'medalha',tom:'bom',t:'Brasil vira grau de investimento',x:'Uma agência dá ao país o selo de bom pagador, como em 2008.',q:'Grandes fundos estrangeiros passam a poder comprar ativos do Brasil.',f:{M:2,D:-1.5,J:-1}},
-  {id:'rebaixa',g:'nota',i:'medalha',tom:'ruim',t:'Nota do Brasil é rebaixada',x:'Uma agência retira o selo de bom pagador, como em 2015.',q:'Parte dos fundos estrangeiros é obrigada a vender. O dólar sobe.',f:{M:-1.5,D:1.5,J:1}},
-  {id:'tarifa',g:'comercio',i:'navio',tom:'ruim',t:'Tarifa sobre produtos brasileiros',x:'Os Estados Unidos cobram imposto extra do que o Brasil exporta, como em 2025.',q:'O produto brasileiro fica mais caro lá fora e vende menos.',f:{M:-1,D:1},a:{EMBJ3:-9,WEGE3:-6,SUZB3:-3}},
-  {id:'acordo',g:'comercio',i:'navio',tom:'bom',t:'Acordo comercial com a Europa',x:'Mercosul e União Europeia reduzem impostos entre si.',q:'Exportadores ganham clientes e vendem com menos barreiras.',f:{M:1,G:.7},a:{SUZB3:4,WEGE3:3,EMBJ3:3}},
-  {id:'inflasobe',g:'inflacao',i:'carrinho',tom:'ruim',t:'Inflação dispara',x:'Comida, aluguel e gasolina sobem ao mesmo tempo.',q:'O salário compra menos e o mercado espera juros maiores.',f:{J:1.5,C:-1.5},selic:.5},
-  {id:'inflacai',g:'inflacao',i:'carrinho',tom:'bom',t:'Inflação cai mais que o esperado',x:'Os preços sobem devagar e o salário rende mais.',q:'Sobra dinheiro para consumir e abre espaço para juros menores.',f:{J:-1,C:1}},
-  {id:'natal',g:'consumo',i:'sacola',tom:'bom',t:'Natal de vendas recordes',x:'Lojas cheias e sites congestionados em dezembro.',q:'O varejo e a indústria de bebidas vendem muito mais.',f:{C:2},a:{MGLU3:3}},
-  {id:'emprego',g:'consumo',i:'carteira',tom:'bom',t:'Desemprego em mínima histórica',x:'Nunca houve tanta gente com carteira assinada.',q:'Com renda, as famílias consomem. O risco é pressionar a inflação.',f:{C:1.5,M:.5,J:.3}},
-  {id:'demissao',g:'consumo',i:'carteira',tom:'ruim',t:'Onda de demissões',x:'Empresas cortam vagas em todo o país.',q:'Sem salário, as famílias adiam compras e atrasam dívidas.',f:{C:-1.5,M:-.7},a:{ITUB4:-3}},
-  {id:'ia',g:'tec',i:'chip',tom:'bom',t:'Corrida da inteligência artificial',x:'Empresas constroem centros de dados gigantes pelo mundo.',q:'Centro de dados consome muita energia, motores e transformadores.',f:{M:1},a:{WEGE3:6,AXIA3:5}},
-  {id:'bolha',g:'tec',i:'chip',tom:'ruim',t:'Estoura a bolha da tecnologia',x:'Promessas não viram lucro e as ações de tecnologia desabam.',q:'O susto se espalha. Cai também quem vendia para essas empresas.',f:{M:-1.5},a:{MGLU3:-5,WEGE3:-5}},
-  {id:'hacker',g:'empresa',i:'cadeado',tom:'ruim',t:'Ataque hacker a bancos',x:'Aplicativos saem do ar e clientes ficam sem acesso às contas.',q:'O setor gasta com segurança e perde confiança.',f:{M:-.4},a:{ITUB4:-8,MGLU3:-3}},
-  {id:'barragem',g:'empresa',i:'barragem',tom:'ruim',t:'Rompimento de barragem',x:'Um desastre ambiental paralisa minas, como em Brumadinho em 2019.',q:'A Vale enfrenta multas e para de produzir. Com menos oferta, o minério sobe.',f:{F:1,M:-.3},a:{VALE3:-22}},
-  {id:'moradia',g:'empresa',i:'casa',tom:'bom',t:'Programa de moradia ampliado',x:'O governo aumenta o crédito para a compra da casa própria.',q:'Mais famílias conseguem financiar e as construtoras lançam mais prédios.',f:{C:.5},a:{CYRE3:11,ITUB4:2}},
-  {id:'avioes',g:'empresa',i:'aviao',tom:'bom',t:'Encomenda gigante de aviões',x:'Uma companhia aérea estrangeira fecha compra com a Embraer.',q:'A fábrica garante anos de produção e receita em dólar.',f:{M:.2},a:{EMBJ3:13}}
-];
-const SELIC0 = 13.75, ALF = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'; // 32 sinais, sem 0, 1, I e O
-const PROB = [.5, .38, .12]; // chance de sair 1, 2 ou 3 cartas
-function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>15;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);return(h^h>>>16)>>>0}
-function dado(s){let a=hash(s);return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const sino=r=>{let s=0;for(let i=0;i<12;i++)s+=r();return s-6}; // aproxima a curva normal só com somas
-const b32=(n,k)=>{let s='';while(k--){s=ALF[n%32]+s;n=Math.floor(n/32)}return s};
-const limpa=s=>String(s||'').toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'Q').replace(/[01I]/g,'');
-const sorte=k=>{const a=new Uint8Array(k);crypto.getRandomValues(a);return[...a].map(x=>ALF[x%32]).join('')};
-// códigos: partida (4 sinais), rodada (6) e resultado (7). Os últimos sinais conferem erros de digitação
-function novaPartida(rod){const c=sorte(2)+ALF[rod];return c+b32(hash('p'+c),1)}
-function lePartida(s){const c=limpa(s);if(c.length!==4||b32(hash('p'+c.slice(0,3)),1)!==c[3])return null;const rod=ALF.indexOf(c[2]);return rod>=3&&rod<=12?{cod:c,rod}:null}
-const confRod=(p,n,c)=>b32(hash(p+'r'+n+c),2);
-const novaRodada=(p,n)=>{const c=sorte(4);return c+confRod(p,n,c)};
-const validaRodada=(p,n,s)=>{const c=limpa(s);return c.length===6&&confRod(p,n,c.slice(0,4))===c.slice(4)?c:null};
-function codResultado(p,n,v){const u=Math.min(Math.round(v),33554431),c=b32((u+hash(p+'m'+n))%33554432,5);return c+b32(hash(p+'v'+n+c),2)}
-function leResultado(p,n,s){const c=limpa(s);if(c.length!==7||b32(hash(p+'v'+n+c.slice(0,5)),2)!==c.slice(5))return null;let m=0;for(const x of c.slice(0,5))m=m*32+ALF.indexOf(x);return(m-hash(p+'m'+n)%33554432+33554432)%33554432}
-function efeito(ac,c){let v=c.a&&c.a[ac.t]||0;for(const k in c.f)v+=(ac.s[k]||0)*c.f[k];return v}
-// viés médio do baralho, descontado para que nenhuma ação seja melhor só por causa das cartas
-const NC=PROB[0]+2*PROB[1]+3*PROB[2], VIES=ACOES.map(a=>CARTAS.reduce((s,c)=>s+efeito(a,c),0)/CARTAS.length*NC);
-const centavo=x=>Math.max(.01,Math.round(x*100)/100);
-// refaz a partida inteira a partir dos códigos já liberados
-function mundo(p,cods){
-  let selic=SELIC0, pr=ACOES.map(a=>a.p), eco=ACOES.map(()=>0), usadas=new Set();
-  const R=[{n:1,cartas:[],pr,va:pr.map(()=>0),pq:pr.map(()=>[]),selic,rf:0}];
-  cods.forEach((cod,k)=>{
-    const r=dado(p+'|'+(k+2)+'|'+cod), x=r(), q=x<PROB[0]?1:x<PROB[0]+PROB[1]?2:3, cartas=[];
-    for(let j=0;j<q;j++){
-      let op=CARTAS.filter(c=>!usadas.has(c.id)&&!cartas.some(d=>d.g===c.g));
-      if(!op.length)op=CARTAS;
-      const c=op[Math.floor(r()*op.length)];usadas.add(c.id);cartas.push({...c,forca:Math.round((.75+r()*.5)*100)/100});
-    }
-    const rf=Math.pow(1+selic/100,.25)-1, mk=sino(r)*2, ek=(r()-.5)*.7, va=[],pq=[],novo=[],choque=[];
-    ACOES.forEach((a,i)=>{
-      const m={};let ch=0;
-      const soma=(l,v)=>{m[l]=(m[l]||0)+v;ch+=v};
-      for(const c of cartas){
-        for(const f in c.f)if(a.s[f])soma(FAT[f][c.f[f]>0?0:1],a.s[f]*c.f[f]*c.forca);
-        if(c.a&&c.a[a.t])soma(c.t,c.a[a.t]*c.forca);
-      }
-      const ec=eco[i]*ek, ruido=mk*a.s.M/3.5+sino(r)*3.5;
-      const base=rf*100+.3*a.s.M-VIES[i];
-      let y=base+ch+ec+ruido;
-      y=Math.max(-55,Math.min(45,Math.round(y*100)/100));
-      novo.push(centavo(pr[i]*(1+y/100)));
-      va.push(novo[i]/pr[i]-1);choque.push(ch);
-      const o=Object.entries(m);if(Math.abs(ec)>=1.5)o.push([ec*eco[i]>0?'Continuação da rodada anterior':'Correção da rodada anterior',ec]);
-      o.push(['Oscilação do dia a dia',ruido],['Rendimento normal do período',base]);
-      pq.push(o.filter(e=>Math.abs(e[1])>=1).sort((u,v)=>Math.abs(v[1])-Math.abs(u[1])).slice(0,4));
-    });
-    eco=choque;pr=novo;
-    for(const c of cartas)selic+=c.selic||0;
-    selic=Math.max(2,Math.min(25,selic));
-    R.push({n:k+2,cartas,pr,va,pq,selic,rf});
-  });
-  return R;
-}
-
-/* ===== Ilustrações das cartas: tinta preta (I) e cortes na cor do papel (K) ===== */
-const I=d=>`<path fill="currentColor" d="${d}"/>`,K=d=>`<path fill="none" stroke="var(--papel)" stroke-width="2.5" stroke-linecap="round" d="${d}"/>`,L=(d,w=4)=>`<path fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`,O=(x,y,r,p)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${p?'var(--papel)':'currentColor'}"/>`;
-const chao=I('M6 90q28-5 54-2t54-1v7H6z');
-const FIG={
-canhao:chao+I('M34 58 96 22l8 14-62 34z')+I('M28 50l16-4 8 16-14 12z')+O(44,72,19)+O(44,72,13,1)+O(44,72,4)+L('M44 58v28M30 72h28M34 62l20 20M54 62 34 82',3)+K('M58 55l34-19M62 60l34-19')+L('M108 14l6-6M110 24l8 0M100 10l0-8',3),
-pomba:I('M14 52q14-4 24 2Q40 24 64 12q2 18 14 26 8-10 20-4l10 6-10 3q-2 26-28 32L48 90l-2-16Q24 72 14 52z')+O(96,40,2,1)+K('M50 46q6-14 12-20M56 52q6-12 12-18M30 58q12 6 22 6M34 64q10 5 20 4')+L('M108 42q4 14-4 24',2.5)+I('M104 66q-8 0-8 7 8 1 8-7zM106 56q8 1 8 7-8 0-8-7z'),
-virus:O(60,50,26)+L('M60 24V8M60 76v16M34 50H18M86 50h16M42 32 30 20M78 32l12-12M42 68 30 80M78 68l12 12',5)+[[60,8],[60,92],[18,50],[102,50],[30,20],[90,20],[30,80],[90,80]].map(a=>O(...a,6)).join('')+O(52,42,6,1)+O(70,52,5,1)+O(54,62,4,1)+K('M66 34q8 3 11 10'),
-frasco:chao+I('M34 30h30v8H34zM30 42h38v46H30z')+`<path fill="var(--papel)" d="M36 54h26v20H36z"/>`+L('M49 57v14M42 64h14',5)+I('M78 84 72 78 94 40l10 6z')+L('M100 42l8-14M102 24l12 7M75 81l-6 11',4)+K('M82 72l6 4M86 64l6 4M91 56l6 4M34 46v6'),
-queda:L('M14 8v80h98',5)+I('M22 24h12v62H22zM42 38h12v48H42zM62 54h12v32H62zM82 70h12v16H82z')+L('M28 12 52 26l18 6 30 24M100 42v15l-15 0',5)+K('M25 34h6M25 42h6M25 50h6M45 48h6M45 56h6M65 64h6'),
-guindaste:chao+I('M28 14h10v76H28zM10 20h98v8H10zM10 28h14v12H10zM56 54h22v36H56zM82 66h24v24H82z')+L('M33 6 104 20M33 6 12 20M92 28v22',3)+I('M84 48h16v10H84z')+K('M30 34l6 8-6 8 6 8-6 8 6 8M62 62h3M69 62h3M62 70h3M69 70h3M62 78h3M69 78h3M88 74h4M96 74h4M88 82h4M96 82h4'),
-moeda:O(60,48,38)+`<circle cx="60" cy="48" r="31" fill="none" stroke="var(--papel)" stroke-width="2.5"/>`+O(48,37,7,1)+O(72,59,7,1)+`<path stroke="var(--papel)" stroke-width="6" stroke-linecap="round" d="M74 32 46 64"/>`+L('M10 92h100',4),
-barril:chao+I('M30 20q30-10 60 0l3 34-3 34q-30 8-60 0l-3-34z')+K('M31 34q29 8 58 0M28 54q32 8 64 0M31 74q29 8 58 0')+`<path fill="var(--papel)" d="M60 40q12 14 0 20-12-6 0-20z"/>`+L('M104 66q8 10 0 15-8-5 0-15z',3),
-cacto:chao+O(94,24,13)+L('M94 4v3M114 24h-3M108 10l-3 3M80 10l3 3M108 38l-3-3',3)+L('M52 88V22M52 62H30V42M52 52h22V34',13)+K('M52 24v60M30 44v12M74 36v10')+L('M76 88l8-6 8 6 10-5',2.5),
-espiga:chao+L('M60 90V30M30 90q0-28 8-44M90 90q0-28-8-44',3.5)+[[60,0],[36,16],[84,16]].map(([x,y])=>[0,1,2,3].map(k=>I(`M${x} ${y+14+k*11}q-12-2-11-12 10 1 11 12zM${x} ${y+14+k*11}q12-2 11-12-10 1-11 12z`)).join('')+I(`M${x} ${y+6}q-5-6 0-12 5 6 0 12z`)).join(''),
-sol:O(60,46,22)+L('M60 14V4M60 78v10M28 46H16M92 46h12M37 23l-7-7M83 23l7-7M37 69l-7 7M83 69l7 7',6)+O(52,42,3,1)+O(68,42,3,1)+K('M50 53q10 8 20 0')+L('M8 94q8-6 16 0t16 0 16 0 16 0 16 0 16 0',3),
-caminhao:chao+I('M8 32h62v42H8zM74 42h20l16 18v14H74z')+`<path fill="var(--papel)" d="M80 48h11l9 11H80z"/>`+[26,56,94].map(x=>O(x,78,10)+O(x,78,4,1)).join('')+K('M14 40h50M14 48h50M14 56h50M14 64h50'),
-congresso:chao+I('M50 14h8v64h-8zM62 14h8v64h-8zM6 74h108v12H6zM14 72q16-22 32 0zM74 54h34q-4 18-17 18T74 54z')+K('M53 20v50M66 20v50M12 80h96M22 68q8-8 16 0M82 60h18')+L('M106 8v22M106 9h-13v9h13',3),
-medalha:I('M36 4h18l12 30H50zM84 4H66L54 34h16z')+O(60,62,28)+`<circle cx="60" cy="62" r="21" fill="none" stroke="var(--papel)" stroke-width="2.5"/>`+`<path fill="var(--papel)" d="M60 47l4.5 9.500 10.500 1-8 7 2.500 10.500L60 69l-9.500 6L53 64.500l-8-7 10.500-1z"/>`,
-navio:I('M8 62h104L98 84H20z')+I('M84 34h16v26H84zM24 46h16v14H24zM43 46h16v14H43zM62 46h16v14H62zM33 29h16v14H33zM52 29h16v14H52z')+K('M28 49v8M32 49v8M36 49v8M47 49v8M51 49v8M55 49v8M66 49v8M70 49v8M74 49v8M37 32v8M41 32v8M45 32v8M56 32v8M60 32v8M64 32v8M88 41h8M18 70h84')+L('M4 92q9-7 18 0t18 0 18 0 18 0 18 0 18 0',3.5),
-carrinho:L('M8 16h14l14 48h52',5)+I('M28 26h78L94 58H37z')+K('M32 36h70M35 47h62M50 28l4 28M66 28v28M82 28l-4 28')+O(46,80,9)+O(82,80,9)+O(46,80,3,1)+O(82,80,3,1),
-sacola:chao+I('M22 36h44l6 52H16zM74 48h28l6 40H78z')+L('M32 36V26q12-16 24 0v10M81 48v-8q7-10 14 0v8',4)+K('M26 46h36M30 78q14-20 28 0M82 58h16')+I('M44 4l3 6 6 1-4 4 1 6-6-3'),
-carteira:I('M22 12h62q6 0 6 6v66q0 6-6 6H22z')+K('M30 14v74M44 30h34M44 38h34')+`<circle cx="61" cy="60" r="12" fill="none" stroke="var(--papel)" stroke-width="2.5"/>`+O(61,57,4,1)+K('M54 67q7-7 14 0')+L('M102 22v46l-4 12-4-12V22z',3.500),
-chip:I('M32 22h56v56H32z')+L([30,42,54,66,78].map(k=>`M${k+6} 22V10M${k+6} 78v12`).join('')+[30,42,58,70].map(k=>`M32 ${k}H18M88 ${k}h14`).join(''),3.5)+`<path fill="none" stroke="var(--papel)" stroke-width="3" d="M44 34h32v32H44z"/>`+K('M52 58V46l8 8 8-8v12'),
-cadeado:L('M42 46V32q0-18 18-18t18 18v14',8)+I('M28 44h64v44H28z')+O(60,60,6,1)+`<path stroke="var(--papel)" stroke-width="5" d="M60 62v14"/>`+K('M34 50v32M86 50v32')+L('M8 30h10M6 44h10M102 30h10M104 44h10',3),
-barragem:I('M6 30h46l12 58H6z')+K('M12 38h36M12 46h38M12 54h40M12 62h42M12 70h44M12 78h46')+I('M52 34q20-4 26 16t36 24v14H64z')+K('M62 46q12 4 16 16t26 18M66 62q8 4 12 14')+I('M88 44l6-14 6 14zM102 54l5-12 5 12z'),
-casa:chao+I('M60 8 108 46H96v42H24V46H12zM82 12h10v16L82 20z')+`<path fill="var(--papel)" d="M52 60h16v28H52zM32 54h13v13H32zM75 54h13v13H75z"/>`+L('M38 54v13M32 60h13M81 54v13M75 60h13',2.5)+K('M60 18 30 42M60 18l30 24'),
-aviao:I('M6 50q4-9 20-9h52q24 0 34 12-10 8-34 8H30Q14 61 6 50zM10 20h12l14 22H18zM46 56h20L44 88H34zM50 42h16L54 20h-9z')+K('M34 50h3M44 50h3M54 50h3M64 50h3M74 50h3M92 47q8 1 12 5M46 82l12-20')+L('M84 82h22M76 90h22M88 14h20',3)
-};
 /* ===== Estado e utilidades ===== */
-const CAP=100000,PASSO=5000,CH='simulador-bolsa-v1',app=document.getElementById('app');
+const CAP=100000,PASSO=5000,CH='simulador-bolsa-v2',app=document.getElementById('app');
 const e=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rs=(v,d=0)=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:d,maximumFractionDigits:d});
 const pc=v=>(v>0?'+':'')+(v*100).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
 const va=v=>{const z=Math.abs(v)<.0005;return `<span class="num ${z?'mut':v>0?'up':'dn'}">${z?'':v>0?'▲ ':'▼ '}${pc(v)}</span>`};
 const fcod=c=>c.slice(0,3)+' '+c.slice(3);
 let S=null,erro='',conf='',abriu=false,tempo=null;
-const guarda=()=>{try{S?localStorage.setItem(CH,JSON.stringify(S)):localStorage.removeItem(CH)}catch(x){}};
-const M=()=>mundo(S.p,S.cods), rodada=()=>S.cods.length+1;
+const guarda=()=>{if(location.hash==='#teste')return;try{S?localStorage.setItem(CH,JSON.stringify(S)):localStorage.removeItem(CH)}catch(x){}};
+const M=()=>mundo(S.p,S.cods,S.cot), rodada=()=>S.cods.length+1;
 const patr=(s,pr)=>s.cx+ACOES.reduce((t,a,i)=>t+(s.q[a.t]||0)*pr[i],0);
-const carta=(c,v='')=>`<article class="carta ${v}" style="--papel:${{bom:'#ffd23f',ruim:'#ff9db5',misto:'#9fd0f5'}[c.tom]}"><svg viewBox="0 0 120 98" role="img" aria-label="Ilustração da carta ${c.t}">${FIG[c.i]}</svg><h3>${c.t}</h3><p>${c.x}</p><p>${c.q}</p>${c.selic?`<p><b>Selic ${c.selic>0?'sobe':'cai'} ${String(Math.abs(c.selic)).replace('.',',')} ponto${Math.abs(c.selic)>1?'s':''}.</b></p>`:''}<div class="tom">${{bom:'▲ Impacto positivo',ruim:'▼ Impacto negativo',misto:'◆ Impacto misto'}[c.tom]}</div></article>`;
-const sens=a=>{const g=[],p=[];for(const f of Object.keys(a.s).sort((x,y)=>Math.abs(a.s[y])-Math.abs(a.s[x])).slice(0,4)){if(Math.abs(a.s[f])<1)continue;const k=a.s[f]>0?0:1;g.push(FAT[f][k].toLowerCase());p.push(FAT[f][1-k].toLowerCase())}return `<p>${a.d}</p><p><b>Costuma ganhar com:</b> ${g.join(', ')}.</p><p><b>Costuma perder com:</b> ${p.join(', ')}.</p>`};
-const pqs=l=>l.length?l.map(([t,v])=>`${t} (${v>0?'+':''}${Math.round(v)}%)`).join(', '):'Sem impacto relevante';
+const carta=(c,v='')=>`<article class="carta ${v}" style="--papel:${{bom:'#ffd23f',ruim:'#ff9db5',misto:'#9fd0f5'}[c.tom]}"><svg viewBox="0 0 120 98" role="img" aria-label="Ilustração da carta ${e(c.t)}">${FIG[c.i]||FIG.moeda}</svg><h3>${e(c.t)}</h3><p>${e(c.x)}</p><p>${e(c.q)}</p>${c.selic?`<p><b>Selic ${c.selic>0?'sobe':'cai'} ${String(Math.abs(c.selic)).replace('.',',')} ponto${Math.abs(c.selic)>1?'s':''}.</b></p>`:''}<div class="tom">${{bom:'▲ Impacto positivo',ruim:'▼ Impacto negativo',misto:'◆ Impacto misto'}[c.tom]}</div></article>`;
+const sens=a=>{const g=[],p=[];for(const f of Object.keys(a.s).sort((x,y)=>Math.abs(a.s[y])-Math.abs(a.s[x])).slice(0,4)){if(Math.abs(a.s[f])<1)continue;const k=a.s[f]>0?0:1;g.push(FAT[f][k].toLowerCase());p.push(FAT[f][1-k].toLowerCase())}return `<p>${e(a.d)}</p>${a.cid?`<p>Cidade: ${e(a.cid)}.</p>`:''}<p><b>Costuma ganhar com:</b> ${g.join(', ')}.</p><p><b>Costuma perder com:</b> ${p.join(', ')}.</p>`};
+const pqs=l=>l.length?l.map(([t,v])=>`${e(t)} (${v>0?'+':''}${Math.round(v)}%)`).join(', '):'Sem impacto relevante';
 /* ===== Telas ===== */
 const cartasTxt=n=>n===1?'Carta sorteada':n+' cartas sorteadas';
 function inicio(){
-  const ex=['ucrania','safra','opep'].map(i=>CARTAS.find(c=>c.id===i));
+  const ex=['ucrania','safra','algodao'].map((i,k)=>CARTAS.find(c=>c.id===i)||CARTAS[k]);
   return `<section class="b rosa"><div class="duo" style="align-items:center"><div><h1>Simulador da Bolsa</h1><p>Monte uma carteira com ações da B3, encare as notícias do mundo e descubra qual equipe investe melhor.</p>
-  <form class="painel" data-f="entrar"><label>Nome da equipe<input id="nome" maxlength="28" autocomplete="off" required></label><label>Código da partida<input id="cod" class="cod" maxlength="6" autocomplete="off" autocapitalize="characters" required></label>${erro?`<p class="erro" role="alert">${erro}</p>`:''}<button class="p">Entrar na partida</button></form>
+  <form class="painel" data-f="entrar"><label>Nome da equipe<input id="nome" maxlength="28" autocomplete="off" required></label><label>Código da partida<input id="cod" class="cod" maxlength="7" autocomplete="off" autocapitalize="characters" required></label>${erro?`<p class="erro" role="alert">${erro}</p>`:''}<button class="p">Entrar na partida</button></form>
   <div class="fila" style="margin-top:14px"><button data-a="prof">Sou professor</button><button data-a="treino">Treinar sem turma</button></div></div><div class="leque">${ex.map(c=>carta(c)).join('')}</div></div></section>
   <section class="b"><h2>Como se joga</h2><ol class="passos"><li><b>Alocação inicial</b>Na rodada 1, cada equipe recebe ${rs(CAP)} e compra as ações que quiser. O que sobra rende a Selic.</li><li><b>Carta de impacto</b>Da rodada 2 em diante, sai de uma a três cartas: guerra, safra recorde, corte de juros.</li><li><b>Preços mudam</b>Cada ação reage do seu jeito, e a tela mostra o motivo. A equipe decide se compra, vende ou espera.</li><li><b>Ranking</b>No fim, vence o maior patrimônio. Todos discutem o que deu certo.</li></ol></section>
   <section class="b zona"><h2>Como os preços mudam</h2><div class="duo"><div><p>Cada carta mexe com fatores como dólar, juros, petróleo e consumo. Cada ação tem uma sensibilidade a cada fator.</p><p>A variação da rodada soma cinco partes: o rendimento da Selic com um prêmio pelo risco, o efeito das cartas, um eco da rodada anterior, a oscilação geral do mercado e a oscilação de cada empresa.</p></div><div><p>O eco pode prolongar o movimento ou corrigi-lo, e por isso não dá para adivinhar a rodada seguinte olhando a última.</p><p>O baralho é equilibrado para que nenhuma ação tenha vantagem por causa das cartas. Cada rodada equivale a três meses.</p></div></div></section>
-  <section class="b"><h2>As 12 ações do jogo</h2><div class="duo" style="gap:0 40px">${ACOES.map(a=>`<div style="border-top:1px solid var(--lin);padding:12px 0"><b>${a.t}</b> ${a.n}, ${rs(a.p,2)}<details><summary>${a.set}: o que move o preço</summary>${sens(a)}</details></div>`).join('')}</div></section>`;
+  <section class="b"><h2>As ${ACOES.length} ações do jogo</h2>${[['De Santa Catarina',ACOES.filter(a=>a.cid)],['Do resto do Brasil',ACOES.filter(a=>!a.cid)]].map(([t,l])=>l.length?`<h3 class="grupo">${t}</h3><div class="duo" style="gap:0 40px">${l.map(a=>`<div style="border-top:1px solid var(--lin);padding:12px 0"><b>${e(a.t)}</b> ${e(a.n)}, ${rs(a.p,2)}<details><summary>${e(a.set)}${a.cid?', '+e(a.cid):''}: o que move o preço</summary>${sens({...a,cid:''})}</details></div>`).join('')}</div>`:'').join('')}<p style="margin-top:24px"><a href="editor.html" style="color:var(--anil)">Editar cartas e empresas</a></p></section>`;
 }
 function criar(){return `<section class="b rosa"><div class="duo"><div><h1>Conduzir uma partida</h1><p>Este aparelho será o do professor. Projete a tela para a turma: ela mostra o código da partida, as cartas e o ranking.</p>
   <form class="painel" data-f="criar"><label>Número de rodadas<select id="rod">${[3,4,5,6,7,8,9,10].map(n=>`<option value="${n}"${n===6?' selected':''}>${n} rodadas (1 de alocação e ${n-1} com cartas)</option>`).join('')}</select></label><button class="p">Criar partida</button></form><button class="l" data-a="volta">Voltar</button></div>
   <div><h2>Roteiro da aula</h2><p>1. As equipes entram com o código da partida, cada uma no próprio aparelho.</p><p>2. Elas montam a carteira e a fecham.</p><p>3. Você libera o código da rodada. Todas digitam, e só então você vira a carta na projeção.</p><p>4. Cada equipe lê em voz alta o código de resultado dela. Você digita e o ranking aparece.</p><p>5. Repita até a última rodada. Reserve de 5 a 8 minutos para cada uma.</p></div></div></section>`}
-const tabela=r=>`<section class="b"><h2>${r.n===1?'Preços iniciais':'O que aconteceu com os preços'}</h2>${ACOES.map((a,i)=>`<div class="ac m"><div><b>${a.t}</b> ${a.n}<div class="n">${a.set}</div></div><div class="dir num">${rs(r.pr[i],2)}${r.n>1?'<br>'+va(r.va[i]):''}</div><div class="pq mut">${r.n>1?pqs(r.pq[i]):a.d}</div></div>`).join('')}</section>`;
-// referências: dividir igualmente entre as 12 ações, sem mexer, e deixar tudo na Selic
-function refs(R){let s=CAP;const A=[CAP],B=[CAP];R.slice(1).forEach(r=>{s*=1+r.rf;B.push(s);A.push(ACOES.reduce((t,a,i)=>t+CAP/12*r.pr[i]/a.p,0))});return[A,B]}
+const tabela=r=>`<section class="b"><h2>${r.n===1?'Preços iniciais':'O que aconteceu com os preços'}</h2>${ACOES.map((a,i)=>`<div class="ac m"><div><b>${e(a.t)}</b> ${e(a.n)}<div class="n">${e(a.set)}</div></div><div class="dir num">${rs(r.pr[i],2)}${r.n>1?'<br>'+va(r.va[i]):''}</div><div class="pq mut">${r.n>1?pqs(r.pq[i]):e(a.d)}</div></div>`).join('')}</section>`;
+// referências: dividir igualmente entre todas as ações, sem mexer, e deixar tudo na Selic
+function refs(R){let s=CAP;const A=[CAP],B=[CAP];R.slice(1).forEach(r=>{s*=1+r.rf;B.push(s);A.push(ACOES.reduce((t,a,i)=>t+CAP/ACOES.length*r.pr[i]/a.p,0))});return[A,B]}
 function ranking(R,n){
   const [A,B]=refs(R),tem=S.eqs.filter(t=>t.r[n]!=null).map(t=>({n:t.n,v:t.r[n]})).sort((a,b)=>b.v-a.v);
   if(!tem.length)return '<p class="mut">O ranking aparece quando o primeiro código de resultado for digitado.</p>';
@@ -265,10 +61,37 @@ function professor(){
   return `<section class="b sol">${cab}${n===1?`<p style="margin-top:16px">As equipes abrem esta página, digitam o código da partida e montam a carteira.</p><div class="gigante">${S.p}</div>`:`<h2 style="margin-top:20px">${cartasTxt(r.cartas.length)}</h2><div class="cartas">${r.cartas.map(c=>carta(c,abriu?'vira':'')).join('')}</div>`}</section>
   <section class="b"><div class="duo"><div><h2>${ult?'Últimos resultados':'Equipes'}</h2><p class="mut">${n===1?'Cadastre as equipes que vão jogar.':'Digite o código de resultado que aparece na tela de cada equipe.'}</p>${equipes(n)}</div><div><h2>${n===1?'Tempo para decidir':'Ranking'}</h2>${n>1?ranking(R,n):''}${ult?'':`<div class="fila" style="margin:16px 0"><span id="relogio" class="medio num" role="timer">${relogio()}</span>${[3,5,8].map(m=>`<button data-a="tempo" data-m="${m}">${m} min</button>`).join('')}</div>${conf==='libera'?'<p class="erro" role="alert">Todas as equipes já fecharam a carteira?</p>':''}`}${prox}</div></div>${S.cods.length?`<details data-d="cods" style="margin-top:20px"><summary>Códigos das rodadas, para quem entrou atrasado</summary>${S.cods.map((c,i)=>`<p>Rodada ${i+2}: <b>${fcod(c)}</b></p>`).join('')}</details>`:''}</section>${tabela(r)}<section class="b">${sair('Encerrar partida')}</section>`;
 }
+/* ===== Negociação entre equipes (treino, com equipes do computador) ===== */
+const precos=r=>S.neg?ACOES.map((a,i)=>S.neg.ult[a.t]||r.pr[i]):r.pr;
+function pregao(R,n,tot){
+  const g=S.neg,r=R[n-1],pr=precos(r),i=Math.max(0,ACOES.findIndex(a=>a.t===g.sel)),a=ACOES[i],[lo,hi]=faixa(g,a.t),L=g.neg.filter(x=>x.t===a.t),of=g.ofs.filter(o=>o.t===a.t),eu=S.nome,disp=livre(g,S,eu,a.t);
+  const linha=o=>{const meu=o.eq===eu,v=o.lado==='venda',pode=meu||(v?disp.cx>=o.p*o.q:disp.q>=o.q);return `<div class="of"><div><b>${meu?'Sua equipe':e(o.eq)}</b> ${v?'vende':'compra'} ${o.q.toLocaleString('pt-BR')} por <b class="num">${rs(o.p,2)}</b><div class="n mut num">Total: ${rs(o.p*o.q)}</div></div><button id="of${o.id}" data-a="${meu?'cancela':'aceita'}" data-i="${o.id}"${pode?'':' disabled'}>${meu?'Retirar':v?'Comprar':'Vender'}</button></div>`};
+  const lado=(l,t,z)=>{const x=of.filter(o=>o.lado===l).sort((u,v)=>l==='venda'?u.p-v.p:v.p-u.p);return `<div><h3>${t}</h3>${x.map(linha).join('')||`<p class="mut">${z}</p>`}</div>`};
+  return `<div class="b fixo"><div class="fila"><span><b>${g.fim?'Negociação encerrada':'Negociação aberta'}</b> <span id="relogio" class="num">${g.fim?'':restante(g)}</span></span><span class="num">Na Selic: <b id="cx">${rs(S.cx)}</b></span></div></div>
+  <section class="b"><h2>${g.fim?'Cotações depois da negociação':'Negocie com as outras equipes'}</h2><p>${g.fim?'O preço do último negócio de cada ação virou a cotação. A próxima carta parte desses preços.':'Aqui o preço não vem pronto: ele é o do último negócio fechado. Ninguém é obrigado a aceitar uma oferta.'}</p>
+  ${g.fim?`<button class="p" data-a="sorteia">Virar a carta da rodada ${n+1}</button>${ACOES.map((a,i)=>{const k=g.neg.filter(x=>x.t===a.t).length;return `<div class="ac m"><div><b>${e(a.t)}</b> ${e(a.n)}</div><div class="dir num">${rs(pr[i],2)}<br>${k?va(pr[i]/r.pr[i]-1):''}</div><div class="pq mut">${k?`${k} negócio${k>1?'s':''}, o último entre ${e(g.neg.find(x=>x.t===a.t).de)} e ${e(g.neg.find(x=>x.t===a.t).para)}`:'Sem negócios: a cotação não mudou'}</div></div>`}).join('')}`
+  :`<div class="fila" style="margin-bottom:12px"><button data-a="encerra">Encerrar a negociação</button></div><label>Ação<select id="sel">${ACOES.map((x,k)=>`<option value="${e(x.t)}"${k===i?' selected':''}>${e(x.t)} ${e(x.n)}, ${rs(pr[k],2)}</option>`).join('')}</select></label>
+  <div id="quadro"><div class="fig" style="margin:16px 0"><div>Último negócio<b>${rs(pr[i],2)}</b></div><div>Nesta negociação<b>${va(pr[i]/r.pr[i]-1)}</b></div><div>Você tem<b>${(S.q[a.t]||0).toLocaleString('pt-BR')} ${S.q[a.t]===1?'ação':'ações'}</b></div></div>
+  <div class="fita" aria-label="Últimos negócios de ${e(a.t)}">${L.slice(0,8).map(x=>`<span class="num">${x.q.toLocaleString('pt-BR')} a <b>${rs(x.p,2)}</b></span>`).join('')||'<span class="mut">Ainda sem negócios desta ação</span>'}</div>
+  <div class="duo">${lado('venda','Querem vender','Ninguém vendendo agora.')}${lado('compra','Querem comprar','Ninguém comprando agora.')}</div></div>
+  <form data-f="oferta" style="margin-top:24px"><h3>Fazer uma oferta</h3><div class="campos"><label>Quero<select id="olado"><option value="venda">Vender</option><option value="compra"${g.r&&g.r.l==='compra'?' selected':''}>Comprar</option></select></label><label>Quantidade<input id="oq" inputmode="numeric" autocomplete="off" value="${g.r?e(g.r.q):''}"></label><label>Preço por ação (R$)<input id="op" inputmode="decimal" autocomplete="off" value="${g.r?e(g.r.p):''}"></label><label><button class="p" style="width:100%">Publicar oferta</button></label></div><p class="mut">Nesta rodada, o preço de ${e(a.t)} pode ficar entre ${rs(lo,2)} e ${rs(hi,2)}. A bolsa real também limita variações bruscas.</p></form>${erro?`<p class="erro" role="alert">${erro}</p>`:''}`}</section>`;
+}
+const restante=g=>{const s=Math.max(0,g.seg);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+let passo=null;
+function pulsa(){ // um segundo de negociação
+  if(!S||!S.neg||S.neg.fim){clearInterval(passo);passo=null;return}
+  const g=S.neg;g.seg--;if(g.seg<=0)return encerra();
+  const antes=JSON.stringify([g.ofs,g.neg.length]);if(g.seg%2===0)robos(g,S);guarda();
+  // troca só o quadro de ofertas, para não atrapalhar quem está digitando
+  if(antes!==JSON.stringify([g.ofs,g.neg.length])){const n=document.createElement('div'),f=document.activeElement&&document.activeElement.id;n.innerHTML=equipe();for(const s of ['#quadro','#cx','.topo'])app.querySelector(s).innerHTML=n.querySelector(s).innerHTML;const x=f&&/^of\d/.test(f)&&document.getElementById(f);if(x)x.focus({preventScroll:true})}
+  document.getElementById('relogio').textContent=restante(g);
+}
+const liga=()=>{if(!passo&&S&&S.neg&&!S.neg.fim)passo=setInterval(pulsa,1000)};
+function encerra(){const g=S.neg,r=M()[rodada()-1];g.fim=true;g.ofs=[];S.cot[rodada()]=Object.fromEntries(Object.entries(g.ult));clearInterval(passo);passo=null;muda()}
 const sair=t=>conf==='sair'?`<p class="erro" role="alert">Isso apaga a partida deste aparelho.</p><div class="fila"><button data-a="sair">Apagar e sair</button><button data-a="nao">Continuar</button></div>`:`<button data-a="sair">${t}</button>`;
 const debate=()=>`<p>Qual carta mais mexeu com a carteira? O motivo mostrado na tela fez sentido?</p><p>Quem espalhou o dinheiro em setores diferentes sofreu menos nas quedas?</p><p>Quem trocou muito de ação ganhou mais do que quem ficou parado?</p><p>Quem ganhou acertou a análise ou teve sorte? Como daria para saber?</p>`;
 function equipe(){
-  const R=M(),n=rodada(),r=R[n-1],fim=n===S.rod,solo=S.papel==='solo',tot=patr(S,r.pr),ant=S.hist[n-2],cr=n>1?codResultado(S.p,n,tot):'';
+  const R=M(),n=rodada(),r=R[n-1],fim=n===S.rod,solo=S.papel==='solo',tot=patr(S,precos(r)),ant=S.hist[n-2],cr=n>1?codResultado(S.p,n,tot):'';
   let h=`<section class="b rosa"><div class="topo"><div><h1>${e(S.nome)}</h1></div><div class="fig"><div>Patrimônio<b>${rs(tot)}</b></div>${n>1?`<div>Nesta rodada<b>${va(tot/ant-1)}</b></div><div>Desde o início<b>${va(tot/CAP-1)}</b></div>`:''}<div>Selic<b>${r.selic.toLocaleString('pt-BR')}% ao ano</b></div></div></div>
   ${n>1?`<h2 style="margin-top:24px">${cartasTxt(r.cartas.length)}</h2><div class="cartas">${r.cartas.map(c=>carta(c,abriu?'vira':'')).join('')}</div>`:''}</section>`;
   if(n>1&&!solo)h+=`<section class="b zona"><div class="topo"><div><h2>Código de resultado</h2><p>Leia para o professor: é ele que coloca a equipe no ranking.</p></div><div class="medio">${fcod(cr)}</div></div></section>`;
@@ -279,12 +102,13 @@ function equipe(){
   }
   const mudou=JSON.stringify([S.q,S.cx])!==JSON.stringify([S.ini.q,S.ini.cx]);
   const acao=S.fech?`<form data-f="rodada"><h2>Carteira fechada</h2><p>Espere o professor liberar o código da rodada ${n+1}.</p><div class="fila"><input id="crod" class="cod" style="max-width:220px" maxlength="7" autocomplete="off" autocapitalize="characters" aria-label="Código da rodada ${n+1}" placeholder="Código" required><button class="p">Abrir rodada ${n+1}</button></div>${erro?`<p class="erro" role="alert">${erro}</p>`:''}</form>`
-   :solo?`<button class="p" data-a="sorteia">Virar a carta da rodada ${n+1}</button>`:conf==='fecha'?`<p class="erro" role="alert">Depois de fechar, não dá para mudar até a próxima rodada.</p><div class="fila"><button class="p" data-a="fecha">Confirmar e fechar</button><button data-a="nao">Ainda não</button></div>`:`<button class="p" data-a="fecha">Fechar carteira</button>`;
+   :solo?`<div class="fila"><button class="p" data-a="negociar">Negociar com outras equipes</button><button data-a="sorteia">Pular e virar a carta da rodada ${n+1}</button></div>`:conf==='fecha'?`<p class="erro" role="alert">Depois de fechar, não dá para mudar até a próxima rodada.</p><div class="fila"><button class="p" data-a="fecha">Confirmar e fechar</button><button data-a="nao">Ainda não</button></div>`:`<button class="p" data-a="fecha">Fechar carteira</button>`;
+  if(solo&&S.neg)return h+pregao(R,n,tot);
   return h+`<div class="b fixo"><div class="fila"><span><b>Rodada ${n} de ${S.rod}</b></span><span class="num">Na Selic: <b id="cx">${rs(S.cx)}</b></span></div></div>
   <section class="b">${S.fech?acao+'<h2 style="margin-top:28px">Sua carteira</h2>':`<h2>${n===1?'Monte a carteira inicial':'Comprar, vender ou esperar?'}</h2><p>Os botões movem cerca de ${rs(PASSO)} por toque, ou digite a quantidade de ações. O que não for investido rende a Selic.</p><div class="fila" style="margin-bottom:16px"><button data-a="igual">Dividir igualmente</button><button data-a="zera">Vender tudo</button><button data-a="desfaz"${mudou?'':' disabled'}>Desfazer mudanças</button></div>`}
   ${erro&&!S.fech?`<p class="erro" role="alert">${erro}</p>`:''}
-  ${ACOES.map((a,i)=>{const q=S.q[a.t]||0,v=q*r.pr[i];return `<div class="ac"><div><b>${a.t}</b> ${a.n}<details data-d="${a.t}"><summary class="n">${a.set}</summary>${sens(a)}</details></div><div class="dir num">${rs(r.pr[i],2)}${n>1?'<br>'+va(r.va[i]):''}</div>
-  ${S.fech?`<div class="num">${q.toLocaleString('pt-BR')} ações</div>`:`<div class="qt"><button id="m${i}" data-a="menos" data-i="${i}" aria-label="Vender ${a.n}"${q?'':' disabled'}>−</button><input id="q${i}" data-q="${i}" inputmode="numeric" value="${q}" aria-label="Quantidade de ações de ${a.n}"><button id="c${i}" data-a="mais" data-i="${i}" aria-label="Comprar ${a.n}"${S.cx<r.pr[i]?' disabled':''}>+</button></div>`}<div class="dir num">${q?`<b>${rs(v)}</b><div class="n">${Math.round(v/tot*100)}% do total</div>`:'<span class="mut">R$ 0</span>'}</div>${n>1?`<div class="pq mut">${pqs(r.pq[i])}</div>`:''}</div>`}).join('')}
+  ${ACOES.map((a,i)=>{const q=S.q[a.t]||0,v=q*r.pr[i];return `<div class="ac"><div><b>${e(a.t)}</b> ${e(a.n)}<details data-d="${a.t}"><summary class="n">${e(a.set)}</summary>${sens(a)}</details></div><div class="dir num">${rs(r.pr[i],2)}${n>1?'<br>'+va(r.va[i]):''}</div>
+  ${S.fech?`<div class="num">${q.toLocaleString('pt-BR')} ações</div>`:`<div class="qt"><button id="m${i}" data-a="menos" data-i="${i}" aria-label="Vender ${e(a.n)}"${q?'':' disabled'}>−</button><input id="q${i}" data-q="${i}" inputmode="numeric" value="${q}" aria-label="Quantidade de ações de ${e(a.n)}"><button id="c${i}" data-a="mais" data-i="${i}" aria-label="Comprar ${e(a.n)}"${S.cx<r.pr[i]?' disabled':''}>+</button></div>`}<div class="dir num">${q?`<b>${rs(v)}</b><div class="n">${Math.round(v/tot*100)}% do total</div>`:'<span class="mut">R$ 0</span>'}</div>${n>1?`<div class="pq mut">${pqs(r.pq[i])}</div>`:''}</div>`}).join('')}
   ${S.fech?'':`<div style="margin-top:24px">${acao}</div>`}</section><section class="b">${sair('Sair da partida')}</section>`;
 }
 /* ===== Gráfico final ===== */
@@ -303,30 +127,34 @@ function grafico(){
 /* ===== Ações do usuário ===== */
 let tela='inicio';
 function desenha(){
-  const f=document.activeElement&&document.activeElement.id,y=scrollY,ab=[...app.querySelectorAll('details[data-d][open]')].map(d=>d.dataset.d);
+  const f=document.activeElement&&document.activeElement.id,pos=document.activeElement&&document.activeElement.tagName==='INPUT'?document.activeElement.selectionStart:null,y=scrollY,ab=[...app.querySelectorAll('details[data-d][open]')].map(d=>d.dataset.d);
   app.innerHTML=!S?(tela==='criar'?criar():inicio()):S.papel==='prof'?professor():equipe();
   for(const d of app.querySelectorAll('details[data-d]'))if(ab.includes(d.dataset.d))d.open=true;
-  scrollTo(0,y);if(f){const x=document.getElementById(f);if(x)x.focus({preventScroll:true})}
+  scrollTo(0,y);if(f){const x=document.getElementById(f);if(x){x.focus({preventScroll:true});if(pos!=null&&x.setSelectionRange)try{x.setSelectionRange(pos,pos)}catch(z){}}}
   grafico();abriu=false;
 }
 const nova=()=>{erro='';conf=''};
 const muda=()=>{guarda();desenha()};
 const topo=()=>{abriu=true;muda();scrollTo(0,0)};
-const comeca=(papel,p,rod,nome)=>({papel,p,rod,nome,cods:[],q:{},cx:CAP,ini:{q:{},cx:CAP},fech:false,hist:[CAP],eqs:[],fase:'aberta'});
+const comeca=(papel,p,rod,nome)=>({bar:BAR,cot:{},neg:null,papel,p,rod,nome,cods:[],q:{},cx:CAP,ini:{q:{},cx:CAP},fech:false,hist:[CAP],eqs:[],fase:'aberta'});
 function negocia(i,alvo){ // compra ou vende até a quantidade pedida, limitada pelo dinheiro disponível
   const p=M()[rodada()-1].pr[i],t=ACOES[i].t,q=S.q[t]||0;alvo=Math.max(0,Math.floor(alvo)||0);
-  const mx=q+Math.floor((S.cx+1e-6)/p);if(alvo>mx){erro=`O dinheiro na Selic dá para ter no máximo ${mx.toLocaleString('pt-BR')} ações de ${ACOES[i].n}.`;alvo=mx}
+  const mx=q+Math.floor((S.cx+1e-6)/p);if(alvo>mx){erro=`O dinheiro na Selic dá para ter no máximo ${mx.toLocaleString('pt-BR')} ações de ${e(ACOES[i].n)}.`;alvo=mx}
   S.cx=Math.max(0,Math.round((S.cx-(alvo-q)*p)*100)/100);if(alvo)S.q[t]=alvo;else delete S.q[t];
 }
-function avanca(c){S.cods.push(c);const r=M()[S.cods.length];S.cx=Math.round(S.cx*(1+r.rf)*100)/100;S.hist.push(patr(S,r.pr));S.ini={q:{...S.q},cx:S.cx};S.fech=false}
+function avanca(c){S.cods.push(c);const r=M()[S.cods.length];S.cx=Math.round(S.cx*(1+r.rf)*100)/100;S.hist.push(patr(S,r.pr));S.neg=null;S.ini={q:{...S.q},cx:S.cx};S.fech=false}
 const faz={
+  negociar(){const r=M()[rodada()-1];S.neg=abrePregao(r.pr,S.nome);topo();liga()},
+  encerra(){encerra()},
+  aceita(b){erro=aceita(S.neg,+b.dataset.i,S,S.nome)||'';muda()},
+  cancela(b){S.neg.ofs=S.neg.ofs.filter(o=>o.id!==+b.dataset.i);muda()},
   prof(){tela='criar';topo()},volta(){tela='inicio';topo()},
   treino(){S=comeca('solo',novaPartida(6),6,'Treino');topo()},
   nao(){muda()},
-  sair(b,c){if(c!=='sair'){conf='sair';return muda()}S=null;tela='inicio';clearInterval(tempo&&tempo.id);tempo=null;topo()},
+  sair(b,c){if(c!=='sair'){conf='sair';return muda()}S=null;guarda();clearInterval(tempo&&tempo.id);location.hash==='#teste'?location.assign('editor.html'):location.reload()},
   mais(b){const i=+b.dataset.i,p=M()[rodada()-1].pr[i],q=S.q[ACOES[i].t]||0;negocia(i,q+Math.min(Math.max(1,Math.round(PASSO/p)),Math.floor((S.cx+1e-6)/p)));muda()},
   menos(b){const i=+b.dataset.i,p=M()[rodada()-1].pr[i],q=S.q[ACOES[i].t]||0;negocia(i,q-Math.max(1,Math.round(PASSO/p)));muda()},
-  igual(){const r=M()[rodada()-1],v=patr(S,r.pr)/12;ACOES.forEach((a,i)=>negocia(i,0));ACOES.forEach((a,i)=>negocia(i,v/r.pr[i]));muda()},
+  igual(){const r=M()[rodada()-1],v=patr(S,r.pr)/ACOES.length;ACOES.forEach((a,i)=>negocia(i,0));ACOES.forEach((a,i)=>negocia(i,v/r.pr[i]));muda()},
   zera(){ACOES.forEach((a,i)=>negocia(i,0));muda()},
   desfaz(){S.q={...S.ini.q};S.cx=S.ini.cx;muda()},
   fecha(b,c){if(c!=='fecha'){conf='fecha';return muda()}S.fech=true;muda()},
@@ -340,18 +168,29 @@ function relogio(){if(!tempo)return '0:00';const s=Math.max(0,Math.ceil((tempo.f
 app.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const c=conf;nova();faz[b.dataset.a](b,c)});
 const val=i=>document.getElementById(i).value.trim();
 const envia={
-  entrar(){const nome=val('nome'),p=lePartida(val('cod'));if(!p||!nome){const c=val('cod');erro='Código de partida inválido. Confira com o professor.';desenha();document.getElementById('nome').value=nome;document.getElementById('cod').value=c;return}S=comeca('equipe',p.cod,p.rod,nome);topo()},
+  oferta(){const g=S.neg,l=val('olado'),q=+val('oq').replace(/\D/g,''),p=+val('op').replace(/\./g,m=>val('op').includes(',')?'':m).replace(',','.');erro=oferece(g,{eq:S.nome,lado:l,t:g.sel,q,p},S)||'';g.r=erro?{l,q:val('oq'),p:val('op')}:null;muda()},
+  entrar(){const nome=val('nome'),p=lePartida(val('cod'));if(!p||!nome||p.outro){const c=val('cod');erro=p&&p.outro?'O baralho deste aparelho é diferente do usado pelo professor. Recarregue a página e tente de novo.':'Código de partida inválido. Confira com o professor.';desenha();document.getElementById('nome').value=nome;document.getElementById('cod').value=c;return}S=comeca('equipe',p.cod,p.rod,nome);topo()},
   criar(){const rod=+val('rod');S=comeca('prof',novaPartida(rod),rod,'');topo()},
   equipe(){const n=val('neq');if(!n)return;if(S.eqs.some(t=>t.n.toLowerCase()===n.toLowerCase()))erro='Já existe uma equipe com esse nome.';else S.eqs.push({n,r:{},c:{}});muda();document.getElementById('neq').focus()},
   rodada(){const n=rodada()+1,t=val('crod'),c=validaRodada(S.p,n,t);if(!c){erro=`Este não é o código da rodada ${n}. Confira as letras.`;desenha();document.getElementById('crod').value=t;return}avanca(c);topo()}
 };
 app.addEventListener('submit',ev=>{ev.preventDefault();nova();envia[ev.target.dataset.f]()});
-app.addEventListener('change',ev=>{const x=ev.target;if(x.dataset.q){nova();negocia(+x.dataset.q,+x.value.replace(/\D/g,''));muda()}});
-app.addEventListener('input',ev=>{const x=ev.target;if(!x.id.startsWith('res'))return;const t=S.eqs[x.dataset.i],n=rodada(),c=limpa(x.value);if(c.length<7)return;nova();const v=leResultado(S.p,n,c);if(v==null){erro=`O código ${c} não confere com a rodada ${n}. Peça para a equipe repetir.`;delete t.r[n];delete t.c[n];guarda();desenha();document.getElementById(x.id).value=c;return}t.r[n]=v;t.c[n]=c;muda()});
+app.addEventListener('change',ev=>{const x=ev.target;if(x.id==='sel'){nova();S.neg.sel=x.value;S.neg.r=null;x.blur();return muda()}if(x.dataset.q){nova();negocia(+x.dataset.q,+x.value.replace(/\D/g,''));muda()}});
+app.addEventListener('input',ev=>{const x=ev.target;if(x.id==='oq'||x.id==='op'||x.id==='olado'){S.neg.r={l:val('olado'),q:document.getElementById('oq').value,p:document.getElementById('op').value};return}if(!x.id.startsWith('res'))return;const t=S.eqs[x.dataset.i],n=rodada(),c=limpa(x.value);if(c.length<7)return;nova();const v=leResultado(S.p,n,c);if(v==null){erro=`O código ${c} não confere com a rodada ${n}. Peça para a equipe repetir.`;delete t.r[n];delete t.c[n];guarda();desenha();document.getElementById(x.id).value=c;return}t.r[n]=v;t.c[n]=c;muda()});
 const ro=new ResizeObserver(grafico);ro.observe(app);
-const hot=window.claude&&window.claude.hot;
-function abre(d){try{S=d&&d.S||JSON.parse(localStorage.getItem(CH))||null}catch(x){S=null}desenha()}
-if(hot&&hot.snapshot)hot.snapshot(()=>({S}));
-if(hot&&hot.ready)hot.ready(abre);else abre(hot&&hot.data);
+// carrega o baralho; "#teste" usa o rascunho do editor
+async function carrega(){
+  let B;const teste=location.hash==='#teste';
+  try{S=teste?null:JSON.parse(localStorage.getItem(CH))||null}catch(x){S=null}
+  try{
+    if(teste)B=JSON.parse(localStorage.getItem('simulador-bolsa-rascunho'));
+    if(!B){const x=await fetch('baralho.json',{cache:'no-cache'});if(!x.ok)throw Error('O arquivo baralho.json não foi encontrado.');B=await x.json()}
+    const er=valida(B);if(er.length)throw Error(er.join(' '));
+  }catch(x){if(!S){app.innerHTML=`<section class="b rosa"><h1>Não deu para abrir o baralho</h1><p>${e(x.message)}</p><p>Recarregue a página. Se você acabou de editar as cartas, confira o arquivo no editor.</p></section>`;return}}
+  prepara(S&&S.bar||B);document.getElementById('data').textContent=BAR.cotacoesDe||'';
+  if(teste)S=comeca('solo',novaPartida(6),6,'Teste');
+  desenha();liga();
+}
+carrega();
 }
 </script></body></html>
