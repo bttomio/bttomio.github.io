@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>Editor do baralho</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bevan&family=Work+Sans:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="estilo.css">
+<meta name="theme-color" content="#ffffff"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@800&family=Work+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="estilo.css?v=3">
 <style>
 .ed{display:grid;grid-template-columns:300px minmax(0,1fr);gap:32px;align-items:start}
 .lista{max-height:78vh;overflow:auto;border:2px solid var(--ink);border-radius:6px;position:sticky;top:16px}
@@ -22,7 +22,7 @@ ol li{margin-bottom:10px}a{color:var(--anil)}fieldset{border:0;padding:0;margin:
 <main class="b"><div class="fila" role="tablist" style="margin-bottom:20px"><button role="tab" id="tcartas">Cartas</button><button role="tab" id="templ">Empresas</button></div><div class="ed"><div><button id="nova" style="width:100%;margin-bottom:12px">Nova carta</button><div class="lista" id="lista"></div></div><div id="form"></div></div></main>
 <section class="b zona"><h2>Cópia de segurança</h2><p>O rascunho fica salvo neste navegador. Para levar a outro computador, baixe o arquivo e abra-o lá.</p><div class="fila"><button id="baixar">Baixar baralho.json</button><button id="original">Voltar às cartas originais</button><label style="margin:0">Abrir arquivo<input type="file" id="abrir" accept=".json,application/json"></label><button id="descartar">Descartar o rascunho</button></div></section>
 <footer class="b"><a href="./#professor">Voltar à área do professor</a></footer></div>
-<script src="motor.js"></script><script src="figuras.js"></script><script src="rede.js"></script>
+<script src="motor.js"></script><script src="figuras.js?v=3"></script><script src="rede.js"></script>
 <script>
 {
 const CH='simulador-bolsa-rascunho',$=i=>document.getElementById(i),e=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -59,7 +59,7 @@ function mostra(){
   const x=item();if(!x)return;const o=aba==='cartas'?x.fatores:x.sensibilidade;
   for(const f in ROT)$('t-'+f).textContent=(aba==='cartas'?forca:sensi)(f,o[f]||0);
   if(aba!=='cartas')return;
-  $('previa').innerHTML=`<article class="carta" style="--papel:${{bom:'#ffd23f',ruim:'#ff9db5',misto:'#9fd0f5'}[x.tom]}"><svg viewBox="0 0 120 98" aria-hidden="true">${FIG[x.figura]||FIG.moeda}</svg><h3>${e(x.titulo||'Título')}</h3><p>${e(x.texto)}</p><p>${e(x.porque)}</p><div class="tom">${{bom:'▲ Impacto positivo',ruim:'▼ Impacto negativo',misto:'◆ Impacto misto'}[x.tom]}</div></article>`;
+  $('previa').innerHTML=`<article class="carta t-${x.tom}"><svg viewBox="0 0 120 98" aria-hidden="true">${FIG[x.figura]||FIG.moeda}</svg><h3>${e(x.titulo||'Título')}</h3><p>${e(x.texto)}</p><p>${e(x.porque)}</p><div class="tom">${{bom:'▲ Impacto positivo',ruim:'▼ Impacto negativo',misto:'◆ Impacto misto'}[x.tom]}</div></article>`;
   const c=lerCarta(x),l=B.empresas.filter(a=>a.emJogo).map(a=>[a.codigo,efeito(lerEmp(a),c)]).sort((a,b)=>b[1]-a[1]),mx=Math.max(10,...l.map(v=>Math.abs(v[1])));
   $('efs').innerHTML=l.map(([t,v])=>{const w=Math.abs(v)/mx*50;return `<div class="ef"><b>${e(t)}</b><div><i class="${v<0?'neg':''}" style="width:${w}%;left:${v<0?50-w:50}%"></i></div><span class="num dir">${Math.abs(v)<.5?'0%':(v>0?'▲ +':'▼ ')+Math.round(v)+'%'}</span></div>`}).join('');
 }

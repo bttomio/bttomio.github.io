@@ -768,6 +768,21 @@
       "contexto": "O algodão é vendido no mundo inteiro. Uma praga em um país muda o preço para todos, e o Brasil está entre os maiores exportadores.",
       "impactos": "A Karsten e a dona da Hering pagam mais pela matéria-prima e tendem a cair. A SLC Agrícola, que planta algodão, recebe mais e sobe. É a mesma notícia, com efeitos opostos.",
       "pergunta": "A Karsten deve aumentar o preço da toalha ou ganhar menos? O que você faria?"
+    },
+    {
+      "id": "recicla",
+      "titulo": "Nova tecnologia revoluciona reciclagem doméstica",
+      "texto": "Um aparelho do tamanho de um micro-ondas transforma o lixo de casa em matéria-prima.",
+      "porque": "Nasce um mercado novo, e quem fabrica, vende ou usa material reciclado sai na frente.",
+      "tom": "bom",
+      "figura": "recicla",
+      "tema": "tec",
+      "fatores": {"mercado": 1, "consumo": 0.5},
+      "empresas": {"WEGE3": 5, "INTB3": 5, "MGLU3": 3, "EALT4": 3, "ABEV3": 3, "SUZB3": -2},
+      "selic": 0,
+      "contexto": "Esta carta imagina uma invenção que ainda não existe. Hoje o Brasil recicla quase todas as latas de alumínio, mas só uma pequena parte do lixo das casas.",
+      "impactos": "A novidade anima os investidores, e quase todas as ações sobem. WEG e Intelbras podem fabricar motores e componentes do aparelho, e o Magazine Luiza pode vendê-lo. Altona e Ambev ganham com sucata e latas mais baratas. A Suzano quase não se mexe, porque o papel reciclado concorre com a celulose.",
+      "pergunta": "Quem ganha e quem perde quando uma tecnologia nova muda um hábito de todo mundo?"
     }
   ]
 }

@@ -4,6 +4,7 @@ const FIG=(()=>{
 const I=d=>`<path fill="currentColor" d="${d}"/>`,K=d=>`<path fill="none" stroke="var(--papel)" stroke-width="2.5" stroke-linecap="round" d="${d}"/>`,L=(d,w=4)=>`<path fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`,O=(x,y,r,p)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${p?'var(--papel)':'currentColor'}"/>`;
 const chao=I('M6 90q28-5 54-2t54-1v7H6z');
 return {
+recicla:`<path fill="none" stroke="currentColor" stroke-width="9" d="M66.9 8.6A40 40 0 0 1 100.0 46.6M90.6 73.7A40 40 0 0 1 41.2 83.3M22.4 61.7A40 40 0 0 1 38.8 14.1"/>`+I('M110.9 44.4L96.5 64.3 88.9 46.0zM37.6 93.8L27.6 71.5 47.3 74.1zM31.5 5.7L55.8 8.2 43.8 24.0z')+I('M60 25 82 45h-5v21H43V45h-5z')+K('M55 65V53h10v12'),
 canhao:chao+I('M34 58 96 22l8 14-62 34z')+I('M28 50l16-4 8 16-14 12z')+O(44,72,19)+O(44,72,13,1)+O(44,72,4)+L('M44 58v28M30 72h28M34 62l20 20M54 62 34 82',3)+K('M58 55l34-19M62 60l34-19')+L('M108 14l6-6M110 24l8 0M100 10l0-8',3),
 pomba:I('M14 52q14-4 24 2Q40 24 64 12q2 18 14 26 8-10 20-4l10 6-10 3q-2 26-28 32L48 90l-2-16Q24 72 14 52z')+O(96,40,2,1)+K('M50 46q6-14 12-20M56 52q6-12 12-18M30 58q12 6 22 6M34 64q10 5 20 4')+L('M108 42q4 14-4 24',2.5)+I('M104 66q-8 0-8 7 8 1 8-7zM106 56q8 1 8 7-8 0-8-7z'),
 virus:O(60,50,26)+L('M60 24V8M60 76v16M34 50H18M86 50h16M42 32 30 20M78 32l12-12M42 68 30 80M78 68l12 12',5)+[[60,8],[60,92],[18,50],[102,50],[30,20],[90,20],[30,80],[90,80]].map(a=>O(...a,6)).join('')+O(52,42,6,1)+O(70,52,5,1)+O(54,62,4,1)+K('M66 34q8 3 11 10'),
