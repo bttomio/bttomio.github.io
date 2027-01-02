@@ -62,3 +62,7 @@ footer{font-size:14px;color:var(--mut)}
 .of{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;border-top:1px solid var(--lin);padding:10px 0}.of button{min-width:104px}
 .campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0 16px;align-items:end}
 .grupo{margin:20px 0 0;font-size:18px}
+
+.marca{background:#fff;color:#16130f;display:flex;flex-wrap:wrap;gap:16px clamp(24px,4vw,56px);align-items:center;padding-block:24px}
+.marca img{display:block;width:clamp(190px,24vw,270px);height:auto}.marca p{margin:0 0 6px;font-size:17px}.marca>div{flex:1 1 280px}
+.marca .curso{font:400 clamp(26px,3.4vw,38px)/1.15 Bevan,Rockwell,Georgia,serif;color:#1f4e9c}.marca div a{color:#1746c9;font-weight:600;display:inline-block;padding:8px 0}
